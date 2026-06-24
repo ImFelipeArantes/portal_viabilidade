@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load permission_tags %}
+{% block title %}Capacity Funil{% endblock %}
+{% block nav_capacity_funil %}active{% endblock %}
+{% block content %}
+<div class="page-header"><div><h2>Capacity Funil</h2><p>Consulta dos registros. Tabela somente leitura.</p></div>
+    <div class="header-actions">{% if user_perms|has_perm:"capacity_funil.export" %}<a href="{% url 'capacity_funil_export' %}" class="btn btn-outline">&#128229; Exportar CSV</a>{% endif %}</div>
+</div>
+<div class="card">
+    <div class="alert alert-warning readonly-alert">Esta tabela nao permite insercao, edicao ou exclusao pelo sistema.</div>
+    <form method="get" class="search-bar"><input type="text" name="q" value="{{ q }}" placeholder="Buscar por site..." class="form-input"><button type="submit" class="btn btn-primary">Buscar</button>{% if q %}<a href="{% url 'capacity_funil_list' %}" class="btn btn-outline">Limpar</a>{% endif %}</form>
+    <div class="table-wrapper"><table><thead><tr><th>Site</th><th>Banda</th></tr></thead><tbody>
+        {% for r in registros %}<tr><td>{{ r.SITE }}</td><td>{{ r.BANDA|default:"-" }}</td></tr>{% empty %}<tr><td colspan="2" class="empty-state">Nenhum registro encontrado.</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if registros.has_other_pages %}<div class="pagination">{% if registros.has_previous %}<a href="?page={{ registros.previous_page_number }}&q={{ q }}" class="page-link">&laquo; Anterior</a>{% endif %}<span class="page-info">Pagina {{ registros.number }} de {{ registros.paginator.num_pages }}</span>{% if registros.has_next %}<a href="?page={{ registros.next_page_number }}&q={{ q }}" class="page-link">Proximo &raquo;</a>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block title %}Calculadora de Orçamento{% endblock %}
+{% block nav_orcamento %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Calculadora de Orçamento</h2>
+        <p>Simule o custo de viabilidade selecionando a categoria e preenchendo os parâmetros.</p>
+    </div>
+</div>
+
+<div class="card form-card" style="max-width: 720px;">
+    <form method="POST" class="form-grid" id="orcamentoForm">
+        {% csrf_token %}
+
+        {# ========== CATEGORIA ========== #}
+        <div class="form-group">
+            <label for="categoria">Categoria do Orçamento</label>
+            <select name="categoria" id="categoria" class="form-input" onchange="toggleCategoria()">
+                {% for val, label in opcoes.categorias %}
+                <option value="{{ val }}" {% if categoria == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {# ========== BAIXAS VELOCIDADES ========== #}
+        <div id="campos_baixas" class="campos-categoria">
+            <div class="form-group">
+                <label for="acesso_baixas">Tipo de Acesso (Facilidade)</label>
+                <select name="acesso_baixas" id="acesso_baixas" class="form-input">
+                    <option value="">---------</option>
+                    {% for f in opcoes.facilidades %}
+                    <option value="{{ f.FACILIDADE }}" {% if form_vals.acesso_baixas == f.FACILIDADE %}selected{% endif %}>{{ f.facilidade_limpa }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="velocidade">Velocidade</label>
+                <select name="velocidade" id="velocidade" class="form-input">
+                    {% for val, label in opcoes.velocidades %}
+                    <option value="{{ val }}" {% if form_vals.velocidade == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="distancia">Distância Linear (metros) — Lançamento de Cabo</label>
+                <input type="text" name="distancia" id="distancia" class="form-input"
+                       value="{{ form_vals.distancia|default:'' }}"
+                       placeholder="Ex: 850">
+            </div>
+            <div class="form-group">
+                <label for="travessia">Travessia (Rodovia / Ferrovia / Ponte) Subterrânea</label>
+                <select name="travessia" id="travessia" class="form-input">
+                    {% for val, label in opcoes.travessias %}
+                    <option value="{{ val }}" {% if form_vals.travessia == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="custo_terceiro">Custo de Acesso Terceiro — 12 meses (R$)</label>
+                <input type="text" name="custo_terceiro" id="custo_terceiro" class="form-input"
+                       value="{{ form_vals.custo_terceiro|default:'' }}"
+                       placeholder="Ex: 30000">
+            </div>
+        </div>
+
+        {# ========== ALTAS ATÉ 10 Gbps ========== #}
+        <div id="campos_altas" class="campos-categoria" style="display:none;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <div class="form-group">
+                    <label for="trecho_a">Trecho A (metros)</label>
+                    <input type="text" name="trecho_a" id="trecho_a" class="form-input"
+                           value="{{ form_vals.trecho_a|default:'' }}"
+                           placeholder="Ex: 500">
+                </div>
+                <div class="form-group">
+                    <label for="trecho_b">Trecho B (metros)</label>
+                    <input type="text" name="trecho_b" id="trecho_b" class="form-input"
+                           value="{{ form_vals.trecho_b|default:'' }}"
+                           placeholder="Ex: 300">
+                </div>
+            </div>
+        </div>
+
+        {# ========== ALTISSIMAS 10~100 Gbps ========== #}
+        <div id="campos_altissimas" class="campos-categoria" style="display:none;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <div class="form-group">
+                    <label for="trecho_a_alt">Trecho A (metros)</label>
+                    <input type="text" name="trecho_a_alt" id="trecho_a_alt" class="form-input"
+                           value="{{ form_vals.trecho_a_alt|default:'' }}"
+                           placeholder="Ex: 500">
+                </div>
+                <div class="form-group">
+                    <label for="trecho_b_alt">Trecho B (metros)</label>
+                    <input type="text" name="trecho_b_alt" id="trecho_b_alt" class="form-input"
+                           value="{{ form_vals.trecho_b_alt|default:'' }}"
+                           placeholder="Ex: 300">
+                </div>
+            </div>
+        </div>
+
+        {# ========== DWDM ========== #}
+        <div id="campos_dwdm" class="campos-categoria" style="display:none;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <div class="form-group">
+                    <label for="servico_dwdm">Serviço</label>
+                    <select name="servico_dwdm" id="servico_dwdm" class="form-input">
+                        <option value="">---------</option>
+                        {% for s in opcoes.servicos_dwdm %}
+                        <option value="{{ s }}" {% if form_vals.servico_dwdm == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="classificacao_dwdm">Classificação</label>
+                    <select name="classificacao_dwdm" id="classificacao_dwdm" class="form-input">
+                        <option value="">---------</option>
+                        {% for c in opcoes.classificacoes_dwdm %}
+                        <option value="{{ c }}" {% if form_vals.classificacao_dwdm == c %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
+                <div class="form-group">
+                    <label for="trecho_a_dwdm">Trecho A (metros)</label>
+                    <input type="text" name="trecho_a_dwdm" id="trecho_a_dwdm" class="form-input"
+                           value="{{ form_vals.trecho_a_dwdm|default:'' }}"
+                           placeholder="Ex: 500">
+                </div>
+                <div class="form-group">
+                    <label for="trecho_b_dwdm">Trecho B (metros)</label>
+                    <input type="text" name="trecho_b_dwdm" id="trecho_b_dwdm" class="form-input"
+                           value="{{ form_vals.trecho_b_dwdm|default:'' }}"
+                           placeholder="Ex: 300">
+                </div>
+            </div>
+        </div>
+
+        {# ========== BOTÕES ========== #}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">&#128200; Calcular Orçamento</button>
+            <a href="{% url 'orcamento' %}" class="btn btn-outline">Limpar</a>
+        </div>
+    </form>
+
+    {# ========== RESULTADO ========== #}
+    {% if resultado %}
+    <div style="margin-top: 28px; border-top: 2px solid var(--border); padding-top: 24px;">
+        <h3 style="color: var(--primary-dark); margin-bottom: 16px; font-size: 18px;">&#9989; Resultado do Orçamento</h3>
+
+        <div class="result-card success" style="margin-bottom: 0;">
+            <p><strong>Categoria:</strong> {{ resultado.tipo }}</p>
+
+            {% if categoria == "baixas" %}
+                <p><strong>Tipo de Acesso:</strong> {{ resultado.acesso_label }}</p>
+                <p><strong>Velocidade:</strong> {{ resultado.velocidade_label }}</p>
+                <p><strong>Distância:</strong> {{ resultado.distancia|floatformat:0 }} metros</p>
+                <p><strong>Travessia:</strong> {{ resultado.travessia_label }}</p>
+                <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.1); margin: 12px 0;">
+                <p><strong>Custo Base (do banco):</strong> {{ resultado.custo_base_fmt }}</p>
+                <p style="font-size: 16px;"><strong>Custo de Acesso Próprio:</strong>
+                    <span style="font-size: 20px; font-weight: 700; color: var(--primary);">{{ resultado.custo_proprio_fmt }}</span>
+                </p>
+                <p><strong>Acesso 12 Meses (c/ 30% desc.):</strong> {{ resultado.acesso_12_meses_fmt }}</p>
+                <p><strong>Custo Terceiro (12 Meses):</strong> {{ resultado.custo_terceiro_fmt }}</p>
+                <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.1); margin: 12px 0;">
+                <p style="font-size: 16px;">
+                    <strong>Viabilidade:</strong>
+                    {% if resultado.viabilidade == "ACESSO PRÓPRIO" %}
+                        <span class="badge badge-success" style="font-size: 14px; padding: 5px 14px;">{{ resultado.viabilidade }}</span>
+                    {% else %}
+                        <span class="badge badge-danger" style="font-size: 14px; padding: 5px 14px;">{{ resultado.viabilidade }}</span>
+                    {% endif %}
+                </p>
+
+            {% elif categoria == "altas" %}
+                <p><strong>Trecho A:</strong> {{ resultado.trecho_a|floatformat:0 }} metros</p>
+                <p><strong>Trecho B:</strong> {{ resultado.trecho_b|floatformat:0 }} metros</p>
+                <p><strong>Custo Base:</strong> {{ resultado.custo_base_fmt }}</p>
+                <p><strong>Custo por metro (trechos):</strong> R$ 18,00/m</p>
+                <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.1); margin: 12px 0;">
+                <p style="font-size: 16px;"><strong>Custo Total:</strong>
+                    <span style="font-size: 20px; font-weight: 700; color: var(--primary);">{{ resultado.custo_fmt }}</span>
+                </p>
+
+            {% elif categoria == "altissimas" %}
+                <p><strong>Trecho A:</strong> {{ resultado.trecho_a|floatformat:0 }} metros</p>
+                <p><strong>Trecho B:</strong> {{ resultado.trecho_b|floatformat:0 }} metros</p>
+                <p><strong>Custo Base:</strong> {{ resultado.custo_base_fmt }}</p>
+                <p><strong>Custo por metro (trechos):</strong> R$ 18,00/m</p>
+                <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.1); margin: 12px 0;">
+                <p style="font-size: 16px;"><strong>Custo Total:</strong>
+                    <span style="font-size: 20px; font-weight: 700; color: var(--primary);">{{ resultado.custo_fmt }}</span>
+                </p>
+
+            {% elif categoria == "dwdm" %}
+                <p><strong>Serviço:</strong> {{ resultado.servico }}</p>
+                <p><strong>Classificação:</strong> {{ resultado.classificacao }}</p>
+                <p><strong>Trecho A:</strong> {{ resultado.trecho_a|floatformat:0 }} metros</p>
+                <p><strong>Trecho B:</strong> {{ resultado.trecho_b|floatformat:0 }} metros</p>
+                <p><strong>Mediana (do banco):</strong> {{ resultado.mediana_fmt }}</p>
+                <p><strong>Custo por metro (trechos):</strong> R$ 18,00/m</p>
+                <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.1); margin: 12px 0;">
+                <p style="font-size: 16px;"><strong>Custo Total:</strong>
+                    <span style="font-size: 20px; font-weight: 700; color: var(--primary);">{{ resultado.custo_fmt }}</span>
+                </p>
+            {% endif %}
+        </div>
+    </div>
+    {% elif request.method == "POST" %}
+    <div class="result-card error" style="margin-top: 24px;">
+        <p>Não foi possível calcular o orçamento. Verifique os campos preenchidos.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleCategoria() {
+    var cat = document.getElementById('categoria').value;
+    var blocos = document.querySelectorAll('.campos-categoria');
+    blocos.forEach(function(b) { b.style.display = 'none'; });
+
+    var mapa = {
+        'baixas':     'campos_baixas',
+        'altas':      'campos_altas',
+        'altissimas': 'campos_altissimas',
+        'dwdm':       'campos_dwdm'
+    };
+    var alvo = document.getElementById(mapa[cat]);
+    if (alvo) alvo.style.display = 'block';
+}
+// Executar ao carregar para exibir a categoria correta após POST
+document.addEventListener('DOMContentLoaded', toggleCategoria);
+</script>
+{% endblock %}

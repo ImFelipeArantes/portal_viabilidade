@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Usuarios{% endblock %}
+{% block nav_usuarios %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Gestao de Usuarios</h2>
+        <p>Gerencie os usuarios e suas permissoes no sistema.</p>
+    </div>
+    <a href="{% url 'user_create' %}" class="btn btn-primary">+ Novo Usuario</a>
+</div>
+
+<div class="card">
+    <form method="get" class="search-bar">
+        <input type="text" name="q" value="{{ q }}" placeholder="Buscar por nome ou e-mail..." class="form-input">
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        {% if q %}<a href="{% url 'user_list' %}" class="btn btn-outline">Limpar</a>{% endif %}
+    </form>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th><th>E-mail</th><th>Status</th><th>Tipo</th><th class="col-actions">Acoes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td><strong>{{ u.nome_completo }}</strong></td>
+                    <td>{{ u.email }}</td>
+                    <td>{% if u.is_active %}<span class="badge badge-success">Ativo</span>{% else %}<span class="badge badge-danger">Inativo</span>{% endif %}</td>
+                    <td>{% if u.is_superuser %}<span class="badge badge-info">Admin</span>{% else %}<span class="badge badge-default">Usuario</span>{% endif %}</td>
+                    <td class="col-actions">
+                        <div class="action-btns">
+                            <a href="{% url 'user_edit' u.pk %}" class="btn btn-sm btn-outline">Editar</a>
+                            <a href="{% url 'user_permissions' u.pk %}" class="btn btn-sm btn-primary">Permissoes</a>
+                            <a href="{% url 'admin_reset_password' u.pk %}" class="btn btn-sm btn-outline">Senha</a>
+                            {% if u != request.user %}
+                            <a href="{% url 'user_toggle_active' u.pk %}" class="btn btn-sm {% if u.is_active %}btn-danger{% else %}btn-success{% endif %} toggle-active-link">
+                                {% if u.is_active %}Desativar{% else %}Ativar{% endif %}
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="empty-state">Nenhum usuario encontrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

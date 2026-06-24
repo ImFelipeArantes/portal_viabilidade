@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load permission_tags %}
+{% block title %}Custos Viabilidade{% endblock %}
+{% block nav_custos_nfv %}active{% endblock %}
+{% block content %}
+<div class="page-header"><div><h2>Custos Viabilidade</h2><p>Consulta, cadastro e edicao dos custos da viabilidade.</p></div>
+    <div class="header-actions">
+        {% if user_perms|has_perm:"custos_nfv.export" %}<a href="{% url 'custos_nfv_export' %}" class="btn btn-outline">&#128229; Exportar CSV</a>{% endif %}
+        {% if user_perms|has_perm:"custos_nfv.add" %}<a href="{% url 'custos_nfv_create' %}" class="btn btn-primary">+ Nova Facilidade</a>{% endif %}
+    </div>
+</div>
+<div class="card">
+    <form method="get" class="search-bar"><input type="text" name="q" value="{{ q }}" placeholder="Buscar por facilidade..." class="form-input"><button type="submit" class="btn btn-primary">Buscar</button>{% if q %}<a href="{% url 'custos_nfv_list' %}" class="btn btn-outline">Limpar</a>{% endif %}</form>
+    <div class="table-wrapper"><table><thead><tr><th>Facilidade</th><th>Ate 200M</th><th>Ate 500M</th><th>Ate 1G</th><th>Abordado</th>
+        {% if user_perms|has_perm:"custos_nfv.edit" or user_perms|has_perm:"custos_nfv.delete" %}<th class="col-actions">Acoes</th>{% endif %}</tr></thead>
+        <tbody>{% for r in registros %}<tr>
+            <td>{{ r.facilidade_limpa }}</td><td>{{ r.NOVO_ACESSO_200M|default:"-" }}</td><td>{{ r.NOVO_ACESSO_500M|default:"-" }}</td><td>{{ r.NOVO_ACESSO_1G|default:"-" }}</td><td>{{ r.ACESSO_ABORDADO|default:"-" }}</td>
+            {% if user_perms|has_perm:"custos_nfv.edit" or user_perms|has_perm:"custos_nfv.delete" %}<td class="col-actions"><div class="action-btns">
+                {% if user_perms|has_perm:"custos_nfv.edit" %}<a href="{% url 'custos_nfv_update' r.FACILIDADE %}" class="btn btn-sm btn-outline">Editar</a>{% endif %}
+                {% if user_perms|has_perm:"custos_nfv.delete" %}<a href="{% url 'custos_nfv_delete' r.FACILIDADE %}" class="btn btn-sm btn-danger">Excluir</a>{% endif %}
+            </div></td>{% endif %}
+        </tr>{% empty %}<tr><td colspan="6" class="empty-state">Nenhuma facilidade encontrada.</td></tr>{% endfor %}</tbody></table></div>
+    {% if registros.has_other_pages %}<div class="pagination">{% if registros.has_previous %}<a href="?page={{ registros.previous_page_number }}&q={{ q }}" class="page-link">&laquo; Anterior</a>{% endif %}<span class="page-info">Pagina {{ registros.number }} de {{ registros.paginator.num_pages }}</span>{% if registros.has_next %}<a href="?page={{ registros.next_page_number }}&q={{ q }}" class="page-link">Proximo &raquo;</a>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

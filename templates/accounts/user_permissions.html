@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Permissoes - {{ target_user.nome_completo }}{% endblock %}
+{% block nav_usuarios %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Permissoes: {{ target_user.nome_completo }}</h2>
+        <p>{{ target_user.email }} &mdash; Marque as permissoes desejadas para cada interface.</p>
+    </div>
+    <a href="{% url 'user_list' %}" class="btn btn-outline">Voltar</a>
+</div>
+
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        <div class="table-wrapper">
+            <table class="permissions-table" id="permissionsTable">
+                <thead>
+                    <tr>
+                        <th>Interface</th>
+                        <th class="center">Visualizar<br><label class="select-all-label"><input type="checkbox" class="col-select-all" data-col="view"> Todos</label></th>
+                        <th class="center">Incluir<br><label class="select-all-label"><input type="checkbox" class="col-select-all" data-col="add"> Todos</label></th>
+                        <th class="center">Editar<br><label class="select-all-label"><input type="checkbox" class="col-select-all" data-col="edit"> Todos</label></th>
+                        <th class="center">Excluir<br><label class="select-all-label"><input type="checkbox" class="col-select-all" data-col="delete"> Todos</label></th>
+                        <th class="center">Exportar<br><label class="select-all-label"><input type="checkbox" class="col-select-all" data-col="export"> Todos</label></th>
+                        <th class="center">Todos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for perm in permissions %}
+                    <tr>
+                        <td><strong>{{ perm.get_interface_display }}</strong></td>
+                        <td class="center"><input type="checkbox" name="{{ perm.interface }}_view" data-action="view" {% if perm.can_view %}checked{% endif %}></td>
+                        <td class="center"><input type="checkbox" name="{{ perm.interface }}_add" data-action="add" {% if perm.can_add %}checked{% endif %}></td>
+                        <td class="center"><input type="checkbox" name="{{ perm.interface }}_edit" data-action="edit" {% if perm.can_edit %}checked{% endif %}></td>
+                        <td class="center"><input type="checkbox" name="{{ perm.interface }}_delete" data-action="delete" {% if perm.can_delete %}checked{% endif %}></td>
+                        <td class="center"><input type="checkbox" name="{{ perm.interface }}_export" data-action="export" {% if perm.can_export %}checked{% endif %}></td>
+                        <td class="center"><input type="checkbox" class="row-select-all"></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="form-actions" style="margin-top: 20px;">
+            <button type="submit" class="btn btn-primary">Salvar Permissoes</button>
+            <a href="{% url 'user_list' %}" class="btn btn-outline">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

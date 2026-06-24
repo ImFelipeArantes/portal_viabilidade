@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load permission_tags %}
+{% block title %}Contatos{% endblock %}
+{% block nav_contatos %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div><h2>Contatos</h2><p>Consulta, cadastro e edicao dos contatos de provedores.</p></div>
+    <div class="header-actions">
+        {% if user_perms|has_perm:"contatos.export" %}<a href="{% url 'contatos_export' %}" class="btn btn-outline">&#128229; Exportar CSV</a>{% endif %}
+        {% if user_perms|has_perm:"contatos.add" %}<a href="{% url 'contatos_create' %}" class="btn btn-primary">+ Novo Contato</a>{% endif %}
+    </div>
+</div>
+<div class="card">
+    <form method="get" class="search-bar">
+        <input type="text" name="q" value="{{ q }}" placeholder="Buscar por provedor ou contato..." class="form-input">
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        {% if q %}<a href="{% url 'contatos_list' %}" class="btn btn-outline">Limpar</a>{% endif %}
+    </form>
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>ID</th><th>Provedor</th><th>Contato</th>
+            {% if user_perms|has_perm:"contatos.edit" or user_perms|has_perm:"contatos.delete" %}<th class="col-actions">Acoes</th>{% endif %}
+            </tr></thead>
+            <tbody>
+                {% for r in registros %}
+                <tr>
+                    <td>{{ r.ID }}</td><td>{{ r.PROVEDOR|default:"-" }}</td><td>{{ r.CONTATO|default:"-" }}</td>
+                    {% if user_perms|has_perm:"contatos.edit" or user_perms|has_perm:"contatos.delete" %}
+                    <td class="col-actions"><div class="action-btns">
+                        {% if user_perms|has_perm:"contatos.edit" %}<a href="{% url 'contatos_update' r.ID %}" class="btn btn-sm btn-outline">Editar</a>{% endif %}
+                        {% if user_perms|has_perm:"contatos.delete" %}<a href="{% url 'contatos_delete' r.ID %}" class="btn btn-sm btn-danger">Excluir</a>{% endif %}
+                    </div></td>
+                    {% endif %}
+                </tr>
+                {% empty %}<tr><td colspan="4" class="empty-state">Nenhum contato encontrado.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if registros.has_other_pages %}
+    <div class="pagination">
+        {% if registros.has_previous %}<a href="?page={{ registros.previous_page_number }}&q={{ q }}" class="page-link">&laquo; Anterior</a>{% endif %}
+        <span class="page-info">Pagina {{ registros.number }} de {{ registros.paginator.num_pages }}</span>
+        {% if registros.has_next %}<a href="?page={{ registros.next_page_number }}&q={{ q }}" class="page-link">Proximo &raquo;</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

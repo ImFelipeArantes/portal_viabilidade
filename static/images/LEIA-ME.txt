@@ -1,0 +1,22 @@
+=========================================
+  LOGO DA CLARO
+=========================================
+
+Coloque aqui o arquivo do logo da Claro com o nome:
+
+  logo_claro.png
+
+Este arquivo sera exibido:
+  - Na tela de login (centralizado acima do titulo)
+  - No sidebar (canto superior esquerdo, ao lado do titulo)
+  - No header mobile (ao lado do titulo)
+
+Ao clicar no logo, o usuario sera redirecionado
+para a pagina inicial (Home/Dashboard).
+
+Voce pode usar a imagem que ja tinha no projeto
+anterior (Claro.webp), basta renomear para
+logo_claro.png ou alterar o nome no template
+(templates/base.html e templates/accounts/login.html).
+
+Tamanho recomendado: 200x200 px (PNG com fundo transparente)

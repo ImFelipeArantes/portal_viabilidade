@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load permission_tags %}
+{% block title %}Home - Portal Viabilidade{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Bem-vindo, {{ user.first_name }}!</h2>
+    <p>Selecione uma das ferramentas disponiveis abaixo.</p>
+</div>
+
+<div class="grid-cards">
+    {% if user_perms.busca_inteligente.view %}
+    <a href="{% url 'busca_inteligente' %}" class="dash-card">
+        <div class="dash-card-icon">&#128269;</div>
+        <h3>Busca Inteligente de Abordados</h3>
+        <p>Buscar CEP ou Coordenadas de clientes.</p>
+    </a>
+    {% endif %}
+
+    {% if user_perms.contatos.view %}
+    <a href="{% url 'contatos_list' %}" class="dash-card">
+        <div class="dash-card-icon">&#128203;</div>
+        <h3>Contatos</h3>
+        <p>Lista de contatos de provedores terceiros.</p>
+    </a>
+    {% endif %}
+
+    {% if user_perms.capacity_funil.view %}
+    <a href="{% url 'capacity_funil_list' %}" class="dash-card">
+        <div class="dash-card-icon">&#128225;</div>
+        <h3>Capacity Funil</h3>
+        <p>Consulta de capacidade do funil da movel.</p>
+    </a>
+    {% endif %}
+
+    {% if user_perms.capacity_fixa.view %}
+    <a href="{% url 'capacity_fixa_list' %}" class="dash-card">
+        <div class="dash-card-icon">&#127959;</div>
+        <h3>Capacity Fixa</h3>
+        <p>Consulta de capacidade da rede fixa.</p>
+    </a>
+    {% endif %}
+
+    {% if user_perms.capacity_sdhnet.view %}
+    <a href="{% url 'capacity_sdhnet_list' %}" class="dash-card">
+        <div class="dash-card-icon">&#127760;</div>
+        <h3>Capacity SDH/NET</h3>
+        <p>Consulta de capacidade da rede SDH e NET.</p>
+    </a>
+    {% endif %}
+
+    {% if user_perms.custos_nfv.view %}
+    <a href="{% url 'custos_nfv_list' %}" class="dash-card">
+        <div class="dash-card-icon">&#128176;</div>
+        <h3>Custos Viabilidade</h3>
+        <p>Lista de custos de viabilidade.</p>
+    </a>
+    {% endif %}
+    
+    {% if user_perms.orcamento.view %}
+    <a href="{% url 'orcamento' %}" class="dash-card">
+        <div class="dash-card-icon">&#128200;</div>
+        <h3>Calculadora de Orçamento</h3>
+        <p>Simular custos de viabilidade por categoria de acesso.</p>
+    </a>
+    {% endif %}
+
+    {% if user.is_superuser %}
+    <a href="{% url 'user_list' %}" class="dash-card">
+        <div class="dash-card-icon">&#128101;</div>
+        <h3>Gestao de Usuarios</h3>
+        <p>Gerenciar usuarios e permissoes do sistema.</p>
+    </a>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Confirmar Exclusao{% endblock %}
+{% block content %}
+<div class="page-header"><h2>Confirmar Exclusao</h2></div>
+<div class="card form-card">
+    <div class="delete-warning">
+        <div class="warning-icon">&#9888;</div>
+        <h3>Tem certeza que deseja excluir?</h3>
+        <p>Voce esta prestes a excluir o registro:</p>
+        <p class="delete-item"><strong>{{ tipo }}:</strong> {{ descricao }}</p>
+        <p class="text-muted">Esta acao nao pode ser desfeita.</p>
+    </div>
+    <form method="post" class="form-actions">{% csrf_token %}
+        <button type="submit" class="btn btn-danger">Confirmar Exclusao</button>
+        <a href="{% url cancel_url %}" class="btn btn-outline">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

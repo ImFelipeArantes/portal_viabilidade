@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block nav_custos_nfv %}active{% endblock %}
+{% block content %}
+<div class="page-header"><div><h2>{{ titulo }}</h2><p>Preencha as informacoes abaixo.</p></div><a href="{% url cancel_url %}" class="btn btn-outline">Voltar</a></div>
+<div class="card form-card">
+    <form method="post" class="form-grid">{% csrf_token %}
+        {% for field in form %}<div class="form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<span class="field-error">{{ field.errors.0 }}</span>{% endif %}</div>{% endfor %}
+        <div class="form-actions"><button type="submit" class="btn btn-primary">{{ acao }}</button><a href="{% url cancel_url %}" class="btn btn-outline">Cancelar</a></div>
+    </form>
+</div>
+{% endblock %}

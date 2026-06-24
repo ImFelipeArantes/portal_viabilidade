@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Busca Inteligente de Abordados{% endblock %}
+{% block nav_busca %}active{% endblock %}
+{% block content %}
+<style>.hidden { display: none !important; }</style>
+
+<div class="page-header"><div><h2>Busca Inteligente de Abordados</h2><p>Busca direta nas bases Ouro e Prata por proximidade geografica ou CEP.</p></div></div>
+
+<div class="card form-card">
+    <form method="POST" class="form-grid">{% csrf_token %}
+        <div class="form-group"><label for="tipo_pesquisa">Tipo de Pesquisa</label>
+            <select name="tipo_pesquisa" id="tipo_pesquisa" class="form-input" onchange="toggleInputs()">
+                <option value="cep_num" {% if tipo_pesquisa == 'cep_num' %}selected{% endif %}>CEP e Numero</option>
+                <option value="coordenadas" {% if tipo_pesquisa == 'coordenadas' %}selected{% endif %}>Coordenadas (Lat/Lon)</option>
+            </select>
+        </div>
+        <div id="div_cep" class="form-group {% if tipo_pesquisa == 'coordenadas' %}hidden{% endif %}"><label for="cep_num">CEP e Numero</label><input type="text" name="cep_num" id="cep_num" value="{{ cep_num }}" class="form-input" placeholder="Ex: 01001000123"></div>
+        <div id="div_coord" class="{% if tipo_pesquisa == 'cep_num' %}hidden{% endif %}" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group"><label for="latitude">Latitude</label><input type="text" name="latitude" id="latitude" value="{{ latitude }}" class="form-input" placeholder="Ex: -23.5505"></div>
+            <div class="form-group"><label for="longitude">Longitude</label><input type="text" name="longitude" id="longitude" value="{{ longitude }}" class="form-input" placeholder="Ex: -46.6333"></div>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">Pesquisar</button><a href="{% url 'busca_inteligente' %}" class="btn btn-outline">Limpar</a></div>
+    </form>
+
+    {% if resultado %}
+    <div class="result-card success" style="margin-top:24px;"><h3>&#10003; Registro Encontrado</h3><p><strong>Fonte:</strong> {{ resultado.base }}</p><p><strong>Designacao:</strong> {{ resultado.designacao|default:"-" }}</p><p><strong>Acesso:</strong> {{ resultado.acesso|default:"-" }}</p><p><strong>Tecnologia:</strong> {{ resultado.tecnologia|default:"-" }}</p></div>
+    {% elif request.method == 'POST' %}
+    <div class="result-card error" style="margin-top:24px;"><p>Nenhum dado encontrado para os criterios informados.</p></div>
+    {% endif %}
+</div>
+
+<script>function toggleInputs(){var t=document.getElementById('tipo_pesquisa').value;document.getElementById('div_cep').classList.toggle('hidden',t==='coordenadas');document.getElementById('div_coord').classList.toggle('hidden',t==='cep_num');}</script>
+{% endblock %}
