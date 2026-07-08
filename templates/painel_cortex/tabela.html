@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load permission_tags %}
+{% load format_tags %}
+{% load cortex_extras %}
+{% block title %}{{ cfg.titulo_curto }} - Painel CORTEX{% endblock %}
+{% block nav_painel_cortex %}active{% endblock %}
+
+{% block content %}
+<style>
+.cortex-header {
+    background: linear-gradient(135deg, #4C0000 0%, #2A0000 100%);
+    color: #fff; padding: 18px 24px; border-radius: 10px 10px 0 0;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.cortex-header h2 { font-size: 18px; font-weight: 700; margin: 0; letter-spacing: 0.5px; color: #fff; }
+.cortex-header .cortex-total { font-size: 13px; color: rgba(255,255,255,0.8); }
+
+.cortex-kpi-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 16px; background: #FAF7F7; border-left: 1px solid #E0D5D5; border-right: 1px solid #E0D5D5; }
+.cortex-kpi { background: #fff; padding: 12px 16px; border-radius: 8px; border: 1px solid #E0D5D5; text-align: center; }
+.cortex-kpi .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 4px; font-weight: 600; }
+.cortex-kpi .value { font-size: 20px; font-weight: 700; color: #4C0000; }
+.cortex-kpi.money .value { font-size: 16px; }
+
+.cortex-filters {
+    background: #FAF7F7; padding: 16px;
+    border-left: 1px solid #E0D5D5; border-right: 1px solid #E0D5D5; border-top: 1px solid #E0D5D5;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: end;
+}
+.cortex-filter-group { display: flex; flex-direction: column; gap: 4px; }
+.cortex-filter-group label { font-size: 11px; font-weight: 700; color: #4C0000; text-transform: uppercase; letter-spacing: 0.5px; }
+.cortex-filter-group select[multiple] {
+    padding: 6px; border: 1px solid #E0D5D5; border-radius: 6px;
+    font-size: 13px; background: #fff; min-height: 90px; max-height: 130px; font-family: inherit;
+}
+.cortex-filter-group select[multiple] option { padding: 4px 6px; }
+.cortex-filter-group select[multiple] option:checked { background: #4C0000 linear-gradient(0deg, #4C0000 0%, #4C0000 100%); color: #fff; }
+.cortex-filter-hint { font-size: 10px; color: #888; margin-top: 2px; }
+
+.cortex-actions {
+    display: flex; gap: 8px; padding: 12px 16px; background: #FAF7F7;
+    border-left: 1px solid #E0D5D5; border-right: 1px solid #E0D5D5; border-bottom: 1px solid #E0D5D5;
+    flex-wrap: wrap; align-items: center; justify-content: space-between;
+}
+.cortex-actions .actions-left, .cortex-actions .actions-right { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.cortex-table-wrap { overflow-x: auto; border: 1px solid #4C0000; border-radius: 0 0 10px 10px; }
+table.cortex-table { width: 100%; border-collapse: collapse; background: #fff; }
+table.cortex-table thead th {
+    background: #4C0000; color: #fff; padding: 10px 12px; text-align: left;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    white-space: nowrap; border-right: 1px solid rgba(255,255,255,0.1);
+}
+table.cortex-table thead th a { color: #fff; text-decoration: none; display: block; }
+table.cortex-table thead th a:hover { color: #FFD700; }
+table.cortex-table thead th .sort-ind { font-size: 10px; margin-left: 4px; opacity: 0.8; }
+table.cortex-table tbody td {
+    padding: 8px 12px; font-size: 13px; color: #333;
+    border-bottom: 1px solid #F0EAEA; border-right: 1px solid #F5F0F0; white-space: nowrap;
+}
+table.cortex-table tbody tr:nth-child(even) { background: #FAF7F7; }
+table.cortex-table tbody tr:hover { background: #F5E8E8; }
+table.cortex-table .money { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+.empty-cortex { text-align: center; padding: 40px; color: #888; font-style: italic; }
+
+.pagination { display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 20px; }
+.pagination a { padding: 6px 12px; border: 1px solid #4C0000; color: #4C0000; text-decoration: none; border-radius: 4px; }
+.pagination a:hover { background: #4C0000; color: #fff; }
+
+@media (max-width: 768px) {
+    .cortex-kpi-bar { grid-template-columns: repeat(2, 1fr); }
+    .cortex-filters { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="page-header">
+    <div>
+        <h2>📊 {{ cfg.titulo_curto }}</h2>
+        <p>Visualizacao filtravel dos precos LPU de terceiros. Segure <strong>Ctrl</strong> (ou Cmd) para multi-selecao.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'painel_cortex_home' %}">HOME</a>
+    </div>
+</div>
+
+<div class="cortex-header">
+    <h2>{{ cfg.titulo|upper }}</h2>
+    <div class="cortex-total">Registros exibidos: <strong>{{ total_registros }}</strong></div>
+</div>
+
+<div class="cortex-kpi-bar">
+    <div class="cortex-kpi">
+        <div class="label">Total de Registros</div>
+        <div class="value">{{ kpis.total }}</div>
+    </div>
+    <div class="cortex-kpi">
+        <div class="label">Provedores Unicos</div>
+        <div class="value">{{ kpis.provedores }}</div>
+    </div>
+    <div class="cortex-kpi money">
+        <div class="label">Menor Custo Mens.</div>
+        <div class="value">{{ kpis.menor_custo|brl }}</div>
+    </div>
+    <div class="cortex-kpi money">
+        <div class="label">Maior Custo Mens.</div>
+        <div class="value">{{ kpis.maior_custo|brl }}</div>
+    </div>
+    <div class="cortex-kpi money">
+        <div class="label">Custo Mensal Medio</div>
+        <div class="value">{{ kpis.custo_medio|brl }}</div>
+    </div>
+</div>
+
+<form method="get" id="cortex-filter-form">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <input type="hidden" name="dir" value="{{ direcao }}">
+    <div class="cortex-filters">
+        {% for campo in filtros_campos %}
+        <div class="cortex-filter-group">
+            <label for="f_{{ campo }}">{{ labels|get_item:campo }}</label>
+            <select multiple name="{{ campo }}" id="f_{{ campo }}" data-campo="{{ campo }}" class="cortex-multi-select">
+                {% for val in filtros_disponiveis|get_item:campo %}
+                <option value="{{ val }}" {% if val in filtros_sel|get_item:campo %}selected{% endif %}>{{ val|default:"---" }}</option>
+                {% endfor %}
+            </select>
+            <span class="cortex-filter-hint">Ctrl+clique para varios</span>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="cortex-actions">
+        <div class="actions-left">
+            <button type="submit" class="btn btn-primary">🔍 Aplicar Filtros</button>
+            <a href="{% url 'painel_cortex_tabela' tipo %}" class="btn btn-outline">✕ Limpar Filtros</a>
+        </div>
+        <div class="actions-right">
+            <a href="{% url 'painel_cortex_exportar' tipo %}?{{ querystring }}">📥 Exportar CSV (filtrado)</a>
+            <a href="{% url 'painel_cortex_exportar' tipo %}?full=1">📦 Exportar Base Completa</a>
+        </div>
+    </div>
+</form>
+
+<div class="cortex-table-wrap">
+    <table class="cortex-table">
+        <thead>
+            <tr>
+                {% for c in colunas %}
+                <th>
+                    <a href="?{{ querystring }}&sort={{ c }}&dir={% if sort == c and direcao == 'asc' %}desc{% else %}asc{% endif %}">
+                        {{ labels|get_item:c }}
+                        {% if sort == c %}
+                            <span class="sort-ind">{% if direcao == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in registros %}
+            <tr>
+                {% for c in colunas %}
+                    {% if c in colunas_money %}
+                        <td class="money">{{ r|get_item:c|brl }}</td>
+                    {% else %}
+                        <td>{{ r|get_item:c|default:"-" }}</td>
+                    {% endif %}
+                {% endfor %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="{{ colunas|length }}" class="empty-cortex">Nenhum registro encontrado com os filtros selecionados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if registros.has_other_pages %}
+<div class="pagination">
+    {% if registros.has_previous %}
+        <a href="?{{ querystring }}&page={{ registros.previous_page_number }}">Anterior</a>
+    {% endif %}
+    <span class="page-info">Pagina {{ registros.number }} de {{ registros.paginator.num_pages }}</span>
+    {% if registros.has_next %}
+        <a href="?{{ querystring }}&page={{ registros.next_page_number }}">Proxima</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<script>
+(function() {
+    var form = document.getElementById('cortex-filter-form');
+    if (!form) return;
+    var selects = form.querySelectorAll('select.cortex-multi-select');
+    var apiUrl = "{% url 'painel_cortex_filtros' tipo %}";
+
+    function coletarSelecionados() {
+        var params = new URLSearchParams();
+        selects.forEach(function(sel) {
+            Array.from(sel.selectedOptions).forEach(function(opt) {
+                if (opt.value !== undefined) params.append(sel.name, opt.value);
+            });
+        });
+        return params;
+    }
+
+    function atualizarOpcoes(campoAlterado) {
+        var params = coletasSelecionados();
+        fetch(apiUrl + "?" + params.toString())
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (!data.filtros) return;
+                selects.forEach(function(sel) {
+                    if (sel.name === campoAlterado) return;
+                    var selecionados = Array.from(sel.selectedOptions).map(function(o) { return o.value; });
+                    var novos = data.filtros[sel.name] || [];
+                    sel.innerHTML = '';
+                    novos.forEach(function(v) {
+                        var opt = document.createElement('option');
+                        opt.value = v;
+                        opt.textContent = v === '' ? '---' : v;
+                                                if (selecionados.indexOf(v) >= 0) opt.selected = true;
+                        sel.appendChild(opt);
+                    });
+                });
+            })
+            .catch(function(e) { 
+                console.error("Erro ao atualizar filtros:", e); 
+            });
+    }
+
+    selects.forEach(function(sel) {
+        sel.addEventListener('change', function() {
+            atualizarOpcoes(sel.name);
+        });
+    });
+})();
+</script>
+{% endblock %}

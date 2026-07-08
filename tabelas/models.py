@@ -103,10 +103,6 @@ class CustoNfv(models.Model):
         return self.facilidade_limpa
 
 
-# ===================================================================
-# ADICIONAR NO FINAL DO ARQUIVO: tabelas/models.py
-# ===================================================================
-
 class CustoDwdm(models.Model):
     CHAVE = models.CharField(db_column="CHAVE", max_length=100, primary_key=True, verbose_name="Chave")
     SERVICO = models.CharField(db_column="SERVICO", max_length=100, blank=True, null=True, verbose_name="Servico")
@@ -121,3 +117,56 @@ class CustoDwdm(models.Model):
 
     def __str__(self):
         return f"{self.SERVICO} - {self.CLASSIFICACAO}"
+
+
+# ===================================================================
+# NOVO: ProjetoEstrategico - mapeia tabela PROJETOS_ESTRATEGICOS
+# ===================================================================
+class ProjetoEstrategico(models.Model):
+    ID = models.BigAutoField(db_column="ID", primary_key=True)
+    PROJETO = models.CharField(db_column="PROJETO", max_length=255, blank=True, null=True, verbose_name="Projeto")
+    TIPO_PROJETO = models.CharField(db_column="TIPO_PROJETO", max_length=100, blank=True, null=True, verbose_name="Tipo de Projeto")
+    TOTAL_ENDERECOS = models.IntegerField(db_column="TOTAL_ENDERECOS", blank=True, null=True, verbose_name="Total de Endereços")
+    DATA_SOLICITACAO = models.DateField(db_column="DATA_SOLICITACAO", blank=True, null=True, verbose_name="Data Solicitação")
+    CODIGO_CONSULTORIA = models.CharField(db_column="CODIGO_CONSULTORIA", max_length=100, blank=True, null=True, verbose_name="Código Consultoria")
+    TEMPO_CONTRATO_MESES = models.IntegerField(db_column="TEMPO_CONTRATO_MESES", blank=True, null=True, verbose_name="Tempo Contrato (meses)")
+
+    CARDAPIO_DATA_INICIO = models.DateField(db_column="CARDAPIO_DATA_INICIO", blank=True, null=True)
+    CARDAPIO_DATA_ENTREGA = models.DateField(db_column="CARDAPIO_DATA_ENTREGA", blank=True, null=True)
+    CARDAPIO_RESPONSAVEL = models.CharField(db_column="CARDAPIO_RESPONSAVEL", max_length=150, blank=True, null=True)
+
+    PRECIFICACAO_DATA_INICIO = models.DateField(db_column="PRECIFICACAO_DATA_INICIO", blank=True, null=True)
+    PRECIFICACAO_DATA_ENTREGA = models.DateField(db_column="PRECIFICACAO_DATA_ENTREGA", blank=True, null=True)
+    PRECIFICACAO_RESPONSAVEL = models.CharField(db_column="PRECIFICACAO_RESPONSAVEL", max_length=150, blank=True, null=True)
+
+    OTIMIZACAO_1_COTAR_TERCEIROS_DATA_INICIO = models.DateField(db_column="OTIMIZACAO_1_COTAR_TERCEIROS_DATA_INICIO", blank=True, null=True)
+    OTIMIZACAO_1_COTAR_TERCEIROS_DATA_ENTREGA = models.DateField(db_column="OTIMIZACAO_1_COTAR_TERCEIROS_DATA_ENTREGA", blank=True, null=True)
+    OTIMIZACAO_1_COTAR_TERCEIROS_RESPONSAVEL = models.CharField(db_column="OTIMIZACAO_1_COTAR_TERCEIROS_RESPONSAVEL", max_length=150, blank=True, null=True)
+
+    OTIMIZACAO_1_1_PROJETO_SOLUCAO_2KM_DATA_INICIO = models.DateField(db_column="OTIMIZACAO_1_1_PROJETO_SOLUCAO_2KM_DATA_INICIO", blank=True, null=True)
+    OTIMIZACAO_1_1_PROJETO_SOLUCAO_2KM_DATA_ENTREGA = models.DateField(db_column="OTIMIZACAO_1_1_PROJETO_SOLUCAO_2KM_DATA_ENTREGA", blank=True, null=True)
+    OTIMIZACAO_1_1_PROJETO_SOLUCAO_2KM_RESPONSAVEL = models.CharField(db_column="OTIMIZACAO_1_1_PROJETO_SOLUCAO_2KM_RESPONSAVEL", max_length=150, blank=True, null=True)
+
+    OTIMIZACAO_2_CONSULTA_REGIONAL_DATA_INICIO = models.DateField(db_column="OTIMIZACAO_2_CONSULTA_REGIONAL_DATA_INICIO", blank=True, null=True)
+    OTIMIZACAO_2_CONSULTA_REGIONAL_DATA_ENTREGA = models.DateField(db_column="OTIMIZACAO_2_CONSULTA_REGIONAL_DATA_ENTREGA", blank=True, null=True)
+    OTIMIZACAO_2_CONSULTA_REGIONAL_RESPONSAVEL = models.CharField(db_column="OTIMIZACAO_2_CONSULTA_REGIONAL_RESPONSAVEL", max_length=150, blank=True, null=True)
+
+    OTIMIZACAO_2_1_CONSULTA_CAPACITY_DATA_INICIO = models.DateField(db_column="OTIMIZACAO_2_1_CONSULTA_CAPACITY_DATA_INICIO", blank=True, null=True)
+    OTIMIZACAO_2_1_CONSULTA_CAPACITY_DATA_ENTREGA = models.DateField(db_column="OTIMIZACAO_2_1_CONSULTA_CAPACITY_DATA_ENTREGA", blank=True, null=True)
+    OTIMIZACAO_2_1_CONSULTA_CAPACITY_RESPONSAVEL = models.CharField(db_column="OTIMIZACAO_2_1_CONSULTA_CAPACITY_RESPONSAVEL", max_length=150, blank=True, null=True)
+
+    FECHAR_SEV_DATA_INICIO = models.DateField(db_column="FECHAR_SEV_DATA_INICIO", blank=True, null=True)
+    FECHAR_SEV_DATA_ENTREGA = models.DateField(db_column="FECHAR_SEV_DATA_ENTREGA", blank=True, null=True)
+    FECHAR_SEV_RESPONSAVEL = models.CharField(db_column="FECHAR_SEV_RESPONSAVEL", max_length=150, blank=True, null=True)
+
+    CREATED_AT = models.DateTimeField(db_column="CREATED_AT", blank=True, null=True)
+
+    class Meta:
+        managed = _MANAGED
+        db_table = "PROJETOS_ESTRATEGICOS"
+        verbose_name = "Projeto Estratégico"
+        verbose_name_plural = "Projetos Estratégicos"
+        ordering = ["-DATA_SOLICITACAO", "-ID"]
+
+    def __str__(self):
+        return self.PROJETO or f"#{self.ID}"

@@ -313,3 +313,5 @@ tbody tr:hover td { background: rgba(76, 0, 0, 0.015); }
     .main-content { margin-left: 0 !important; }
     .card { box-shadow: none; border: 1px solid #ddd; }
 }
+
+.td-money { text-align: right; font-variant-numeric: tabular-nums; }

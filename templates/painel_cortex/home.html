@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Painel CORTEX{% endblock %}
+{% block nav_painel_cortex %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>&#128202; Painel CORTEX</h2>
+        <p>Escolha o tipo de tabela LPU de terceiros que deseja visualizar.</p>
+    </div>
+</div>
+
+<div class="grid-cards">
+    {% for t in tipos %}
+    <a href=" {% url 'painel_cortex_tabela' t.codigo %}"  class="dash-card">
+        <div class="dash-card-icon">{{ t.icone|safe }}</div>
+        <h3>{{ t.titulo_curto }}</h3>
+        <p>{{ t.titulo }}</p>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

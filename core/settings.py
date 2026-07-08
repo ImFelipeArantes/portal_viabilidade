@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "accounts",
     "tabelas",
+    "painel_cortex",
 ]
 
 MIDDLEWARE = [
@@ -62,7 +63,6 @@ if DB_ENGINE == "sqlite":
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
-    # Flag utilizada pelos models para definir managed = True no SQLite
     USING_SQLITE = True
 else:
     DATABASES = {
@@ -87,7 +87,6 @@ USE_TZ = False
 
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = "/accounts/login/"

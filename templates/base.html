@@ -11,7 +11,6 @@
 </head>
 <body>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <a href="{% url 'home' %}" class="sidebar-brand">
@@ -22,19 +21,17 @@
                 </div>
             </a>
         </div>
-
         <nav class="sidebar-nav">
             <div class="nav-section">
                 <span class="nav-section-title">OPERACOES</span>
-
                 {% if user_perms.busca_inteligente.view %}
-                <a href="{% url 'busca_inteligente' %}" class="nav-item {% block nav_busca %}{% endblock %}">
+                <a href="{% url 'busca_inteligente' %}" class="nav-item {% block nav_busca_inteligente %}{% endblock %}">
                     <span class="nav-icon">&#128269;</span> Busca Inteligente de Abordados
                 </a>
                 {% endif %}
 
                 {% if user_perms.contatos.view %}
-                <a href="{% url 'contatos_list' %}" class="nav-item {% block nav_contatos %}{% endblock %}">
+                <a href="{% url 'contatos_list' %}" class="nav-item {% block nav_contatos_list %}{% endblock %}">                
                     <span class="nav-icon">&#128203;</span> Contatos
                 </a>
                 {% endif %}
@@ -46,19 +43,19 @@
                 {% endif %}
 
                 {% if user_perms.capacity_fixa.view %}
-                <a href="{% url 'capacity_fixa_list' %}" class="nav-item {% block nav_capacity_fixa %}{% endblock %}">
+                <a href=" {% url 'capacity_fixa_list' %}" class="nav-item {% block nav_capacity_fixa %}{% endblock %}">
                     <span class="nav-icon">&#127959;</span> Capacity Fixa
                 </a>
                 {% endif %}
 
                 {% if user_perms.capacity_sdhnet.view %}
-                <a href="{% url 'capacity_sdhnet_list' %}" class="nav-item {% block nav_capacity_sdhnet %}{% endblock %}">
+                <a href=" {% url 'capacity_sdhnet_list' %}" class="nav-item {% block nav_capacity_sdhnet_list %}{% endblock %}">
                     <span class="nav-icon">&#127760;</span> Capacity SDH/NET
                 </a>
                 {% endif %}
 
                 {% if user_perms.custos_nfv.view %}
-                <a href="{% url 'custos_nfv_list' %}" class="nav-item {% block nav_custos_nfv %}{% endblock %}">
+                <a href=" {% url 'custos_nfv_list' %}" class="nav-item {% block nav_custos_nfv_list %}{% endblock %}">
                     <span class="nav-icon">&#128176;</span> Custos Viabilidade
                 </a>
                 {% endif %}
@@ -68,12 +65,24 @@
                     <span class="nav-icon">&#128200;</span> Calculadora de Orçamento
                 </a>
                 {% endif %}
+
+                {% if user_perms.projetos_estrategicos.view %}
+                 <a href="{% url 'projetos_estrategicos' %}" class="nav-item {% block nav_projetos_estrategicos %}{% endblock %}">
+                    <span class="nav-icon">&#128202;</span> Soluções Estratégicas
+                </a>
+                {% endif %}
+
+                {% if user_perms.painel_cortex.view %}
+                <a href="{% url 'painel_cortex_home' %}" class="nav-item {% block nav_painel_cortex %}{% endblock %}">
+                    <span class="nav-icon">&#128200;</span> Painel CORTEX
+                </a>
+                {% endif %}
             </div>
 
             {% if user.is_superuser %}
             <div class="nav-section">
                 <span class="nav-section-title">ADMINISTRACAO</span>
-                <a href="{% url 'user_list' %}" class="nav-item {% block nav_usuarios %}{% endblock %}">
+                <a href="{% url 'user_list' %}" class="nav-item {% block nav_user_list %}{% endblock %}">
                     <span class="nav-icon">&#128101;</span> Usuarios
                 </a>
             </div>

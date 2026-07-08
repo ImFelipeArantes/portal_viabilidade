@@ -38,6 +38,8 @@ INTERFACE_CHOICES = [
     ("custos_nfv", "Custos Viabilidade"),
     ("busca_inteligente", "Busca Inteligente de Abordados"),
     ("orcamento", "Calculadora de Orçamento"),
+    ("projetos_estrategicos", "Soluções Estratégicas"),
+    ("painel_cortex", "Painel CORTEX"),
 ]
 
 INTERFACE_DICT = dict(INTERFACE_CHOICES)

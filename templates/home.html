@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load permission_tags %}
 {% block title %}Home - Portal Viabilidade{% endblock %}
+
 {% block content %}
 <div class="page-header">
     <h2>Bem-vindo, {{ user.first_name }}!</h2>
@@ -9,7 +10,7 @@
 
 <div class="grid-cards">
     {% if user_perms.busca_inteligente.view %}
-    <a href="{% url 'busca_inteligente' %}" class="dash-card">
+     <a href="{% url 'busca_inteligente' %}" class="dash-card">
         <div class="dash-card-icon">&#128269;</div>
         <h3>Busca Inteligente de Abordados</h3>
         <p>Buscar CEP ou Coordenadas de clientes.</p>
@@ -55,7 +56,7 @@
         <p>Lista de custos de viabilidade.</p>
     </a>
     {% endif %}
-    
+
     {% if user_perms.orcamento.view %}
     <a href="{% url 'orcamento' %}" class="dash-card">
         <div class="dash-card-icon">&#128200;</div>
@@ -64,6 +65,22 @@
     </a>
     {% endif %}
 
+    {% if user_perms.projetos_estrategicos.view %}
+    <a href="{% url 'projetos_estrategicos' %}" class="dash-card">
+        <div class="dash-card-icon">&#128202;</div>
+        <h3>Soluções Estratégicas</h3>
+        <p>Acompanhamento de projetos estratégicos em Kanban.</p>
+    </a>
+    {% endif %}
+
+    {% if user_perms.painel_cortex.view %}
+    <a href="{% url 'painel_cortex_home' %}" class="dash-card">
+        <div class="dash-card-icon">&#128200;</div>
+        <h3>Painel CORTEX</h3>
+        <p>Consulta de precos LPU de terceiros (Dedicada / Internet / Last Mile).</p>
+    </a>
+    {% endif %}
+    
     {% if user.is_superuser %}
     <a href="{% url 'user_list' %}" class="dash-card">
         <div class="dash-card-icon">&#128101;</div>

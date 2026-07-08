@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load permission_tags %}
+{% load format_tags %}
 {% block title %}Custos Viabilidade{% endblock %}
 {% block nav_custos_nfv %}active{% endblock %}
 {% block content %}
@@ -14,7 +15,11 @@
     <div class="table-wrapper"><table><thead><tr><th>Facilidade</th><th>Ate 200M</th><th>Ate 500M</th><th>Ate 1G</th><th>Abordado</th>
         {% if user_perms|has_perm:"custos_nfv.edit" or user_perms|has_perm:"custos_nfv.delete" %}<th class="col-actions">Acoes</th>{% endif %}</tr></thead>
         <tbody>{% for r in registros %}<tr>
-            <td>{{ r.facilidade_limpa }}</td><td>{{ r.NOVO_ACESSO_200M|default:"-" }}</td><td>{{ r.NOVO_ACESSO_500M|default:"-" }}</td><td>{{ r.NOVO_ACESSO_1G|default:"-" }}</td><td>{{ r.ACESSO_ABORDADO|default:"-" }}</td>
+            <td>{{ r.facilidade_limpa }}</td>
+            <td class="td-money">{{ r.NOVO_ACESSO_200M|brl }}</td>
+            <td class="td-money">{{ r.NOVO_ACESSO_500M|brl }}</td>
+            <td class="td-money">{{ r.NOVO_ACESSO_1G|brl }}</td>
+            <td class="td-money">{{ r.ACESSO_ABORDADO|brl }}</td>
             {% if user_perms|has_perm:"custos_nfv.edit" or user_perms|has_perm:"custos_nfv.delete" %}<td class="col-actions"><div class="action-btns">
                 {% if user_perms|has_perm:"custos_nfv.edit" %}<a href="{% url 'custos_nfv_update' r.FACILIDADE %}" class="btn btn-sm btn-outline">Editar</a>{% endif %}
                 {% if user_perms|has_perm:"custos_nfv.delete" %}<a href="{% url 'custos_nfv_delete' r.FACILIDADE %}" class="btn btn-sm btn-danger">Excluir</a>{% endif %}

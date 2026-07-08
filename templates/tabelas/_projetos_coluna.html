@@ -1,0 +1,204 @@
+<div class="kanban-column {% if col.tipo == 'finalizados' %}kanban-column-final{% endif %}">
+    <div class="column-header" style="border-top: 3px solid {{ col.border|default:'#4C0000' }};">
+        <div class="column-title-row">
+            <div class="column-title">{{ col.titulo }}</div>
+            <span class="column-total" {% if col.titulo_color %}style="color:{{ col.titulo_color }};"{% endif %}>{{ col.count }}</span>
+        </div>
+        <div class="column-subtitle">{{ col.subtitulo }}</div>
+    </div>
+
+    <div class="column-body">
+        {% for card in col.cards %}
+
+            {# ============ FINALIZADO ============ #}
+            {% if card.modo == "finalizado" %}
+            <div class="project-card card-finalizado"
+                 data-project="{{ card.projeto|lower }}"
+                 data-tipo="{{ card.tipo }}"
+                 data-responsavel=""
+                 data-mesano="{{ card.mesano }}"
+                 data-codigo="{{ card.codigo }}">
+                <div class="card-header-row">
+                    <span class="project-name">{{ card.projeto }}</span>
+                    <span class="status-icon" style="font-size:18px;">🏆</span>
+                </div>
+                <div class="card-badges">
+                    <span class="tipo-badge {{ card.tipo_badge }}">{{ card.tipo }}</span>
+                    <span class="enderecos-badge">📍 {{ card.enderecos }} circuitos</span>
+                    <span class="finalizado-badge">✅ FINALIZADO</span>
+                </div>
+                <div class="card-details">
+                    <div class="detail-row">🏷️ <span class="detail-value">{{ card.codigo }}</span></div>
+                    {% if card.tempo_contrato %}
+                    <div class="detail-row">📋 Contrato: {{ card.tempo_contrato }} meses</div>
+                    {% endif %}
+                </div>
+                {% if card.timeline %}
+                <div class="timeline-section">
+                    <div class="timeline-title">Histórico de Etapas</div>
+                    <div class="timeline-list">
+                        {% for t in card.timeline %}
+                        <div class="timeline-item">
+                            <div class="timeline-dot"></div>
+                            <div>
+                                <div class="timeline-stage">✅ {{ t.label }}</div>
+                                <div class="timeline-dates">📅 {{ t.data_inicio }} → {{ t.data_entrega }}</div>
+                                {% if t.responsavel %}<div class="timeline-resp">👤 {{ t.responsavel }}</div>{% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                <div class="progress-section">
+                    <div class="progress-info">
+                        <span class="progress-label">Progresso</span>
+                        <span class="progress-pct" style="color:#2e7d32;">100%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill progress-fill-done"></div>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <a href="{% url 'projeto_update' card.id %}" class="card-btn card-btn-edit">✏️ Editar</a>
+                </div>
+            </div>
+
+            {# ============ EM FILA ============ #}
+            {% elif card.modo == "fila" %}
+            <div class="project-card status-fila"
+                 data-project="{{ card.projeto|lower }}"
+                 data-tipo="{{ card.tipo }}"
+                 data-responsavel=""
+                 data-mesano="{{ card.mesano }}"
+                 data-codigo="{{ card.codigo }}">
+                <div class="card-header-row">
+                    <span class="project-name">{{ card.projeto }}</span>
+                    <span class="status-icon">💤</span>
+                </div>
+                <div class="card-badges">
+                    <span class="tipo-badge {{ card.tipo_badge }}">{{ card.tipo }}</span>
+                    <span class="enderecos-badge">📍 {{ card.enderecos }} circuitos</span>
+                </div>
+                <div class="card-details">
+                    <div class="detail-row">🏷️ <span class="detail-value">{{ card.codigo }}</span></div>
+                    <div class="detail-row">📅 Solicitação: {{ card.data_solicitacao }}</div>
+                    <div class="detail-row" style="color:#78909C;font-weight:600;">💤 Aguardando início</div>
+                </div>
+                <div class="card-actions">
+                    <a href="{% url 'projeto_update' card.id %}" class="card-btn card-btn-edit">✏️ Editar</a>
+                </div>
+            </div>
+
+            {# ============ CONCLUÍDA PARADA (NOVO) ============ #}
+            {% elif card.modo == "concluida_parada" %}
+            <div class="project-card status-concluido-parado"
+                 data-project="{{ card.projeto|lower }}"
+                 data-tipo="{{ card.tipo }}"
+                 data-responsavel="{{ card.responsavel }}"
+                 data-mesano="{{ card.mesano }}"
+                 data-codigo="{{ card.codigo }}"
+                 data-pct="{{ card.progresso_pct|default:0 }}"
+                 data-color="{{ card.progresso_color|default:'#2e7d32' }}">
+                <div class="card-header-row">
+                    <span class="project-name">{{ card.projeto }}</span>
+                    <span class="status-icon">✅</span>
+                </div>
+                <div class="card-badges">
+                    <span class="tipo-badge {{ card.tipo_badge }}">{{ card.tipo }}</span>
+                    <span class="enderecos-badge">📍 {{ card.enderecos }} circuitos</span>
+                    <span class="finalizado-badge">✅ {{ card.etapa_label }} CONCLUÍDA</span>
+                </div>
+                <div class="card-details">
+                    <div class="detail-row">🏷️ <span class="detail-value">{{ card.codigo }}</span></div>
+                    {% if card.responsavel %}<div class="detail-row">👤 <span class="detail-value">{{ card.responsavel }}</span></div>{% endif %}
+                    <div class="detail-row">📅 {{ card.data_inicio }} → {{ card.data_entrega }}</div>
+                    <div class="detail-row" style="color:#2e7d32;font-weight:600;">⏭️ Pronto para próxima ação</div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-info">
+                        <span class="progress-label">Progresso Geral</span>
+                        <span class="progress-pct" style="color:#2e7d32;">{{ card.progresso_pct|default:0 }}%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill"></div>
+                    </div>
+                    <div class="progress-steps">{{ card.etapas_done }}/{{ card.etapas_total }} etapas concluídas</div>
+                </div>
+                {% if card.tracker %}
+                <div class="stage-tracker">
+                    {% for t in card.tracker %}
+                    <span class="tracker-item {{ t.css }}">{{ t.icon }}<br><span class="tracker-label">{{ t.label }}</span></span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="card-actions">
+                    <a href="{% url 'projeto_update' card.id %}" class="card-btn card-btn-edit">✏️ Editar</a>
+                </div>
+            </div>
+
+            {# ============ EM ANDAMENTO ============ #}
+            {% else %}
+            <div class="project-card status-andamento {{ card.extra_class }}"
+                 data-project="{{ card.projeto|lower }}"
+                 data-tipo="{{ card.tipo }}"
+                 data-responsavel="{{ card.responsavel }}"
+                 data-mesano="{{ card.mesano }}"
+                 data-codigo="{{ card.codigo }}"
+                 data-pct="{{ card.progresso_pct|default:0 }}"
+                 data-color="{{ card.progresso_color|default:'#1565c0' }}"
+                 {% if card.sla %}data-sla-pct="{{ card.sla.bar_pct|default:0 }}" data-sla-color="{{ card.sla.bar_color|default:'#90A4AE' }}"{% endif %}>
+                <div class="card-header-row">
+                    <span class="project-name">{{ card.projeto }}</span>
+                    <span class="status-icon">{% if card.aguardando %}⏳{% else %}🔄{% endif %}</span>
+                </div>
+                <div class="card-badges">
+                    <span class="tipo-badge {{ card.tipo_badge }}">{{ card.tipo }}</span>
+                    <span class="enderecos-badge">📍 {{ card.enderecos }} circuitos</span>
+                </div>
+                {% if card.sla %}
+                <div class="sla-section">
+                    <div class="sla-badge" style="background:{{ card.sla.badge_bg }};color:{{ card.sla.badge_color }};">{{ card.sla.label }}</div>
+                    <div class="sla-bar-bg">
+                        <div class="sla-bar-fill"></div>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="card-details">
+                    {% if card.aguardando %}
+                    <div class="detail-row" style="color:#FB8C00;font-weight:600;">⏳ Aguardando início desta etapa</div>
+                    {% endif %}
+                    <div class="detail-row">🏷️ <span class="detail-value">{{ card.codigo }}</span></div>
+                    {% if card.responsavel %}<div class="detail-row">👤 <span class="detail-value">{{ card.responsavel }}</span></div>{% endif %}
+                    <div class="detail-row">📅 {{ card.data_inicio }} → {{ card.data_entrega }}</div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-info">
+                        <span class="progress-label">Progresso</span>
+                        <span class="progress-pct">{{ card.progresso_pct|default:0 }}%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill"></div>
+                    </div>
+                    <div class="progress-steps">{{ card.etapas_done }}/{{ card.etapas_total }} etapas concluídas</div>
+                </div>
+                {% if card.tracker %}
+                <div class="stage-tracker">
+                    {% for t in card.tracker %}
+                    <span class="tracker-item {{ t.css }}">{{ t.icon }}<br><span class="tracker-label">{{ t.label }}</span></span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="card-actions">
+                    <a href="{% url 'projeto_update' card.id %}" class="card-btn card-btn-edit">✏️ Editar</a>
+                </div>
+            </div>
+            {% endif %}
+
+        {% empty %}
+        <div class="empty-column">
+            {% if col.tipo == "em_fila" %}Nenhum projeto em fila{% else %}Nenhum projeto nesta etapa{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>

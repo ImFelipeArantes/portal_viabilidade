@@ -1,0 +1,1 @@
+# Painel CORTEX usa raw SQL (tabelas nao gerenciadas). Nada a registrar.

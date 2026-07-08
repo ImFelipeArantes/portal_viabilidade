@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block nav_projetos %}active{% endblock %}
+
+{% block content %}
+<style>
+.pe-form .form-section { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.pe-form .form-section h3 { font-size: 14px; color: var(--primary-dark); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid var(--primary-bg); display: flex; align-items: center; gap: 8px; }
+.pe-form .form-section h3 .stage-icon { font-size: 18px; }
+.pe-form .form-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.pe-form .form-row.two-col { grid-template-columns: repeat(2, 1fr); }
+.pe-form .form-row.full { grid-template-columns: 1fr; }
+.pe-form .form-group label { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; display: block; }
+.pe-form .form-group { margin-bottom: 0; }
+.pe-form .hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.pe-form .form-actions { background: #fff; padding: 16px 24px; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); display: flex; gap: 12px; position: sticky; bottom: 0; margin-top: 20px; }
+@media (max-width: 768px) {
+    .pe-form .form-row, .pe-form .form-row.two-col { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="page-header">
+    <div>
+        <h2>{{ titulo }}</h2>
+        <p>Preencha os dados do projeto. Apenas o nome e o tipo são obrigatórios — as datas podem ser preenchidas conforme o projeto avança.</p>
+    </div>
+    <a href="{% url 'projetos_estrategicos' %}">← Voltar</a>
+</div>
+
+<form method="post" class="pe-form">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger">
+        {% for err in form.non_field_errors %}{{ err }}<br>{% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- DADOS GERAIS -->
+    <div class="form-section">
+        <h3><span class="stage-icon">📋</span> Dados Gerais</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="{{ form.PROJETO.id_for_label }}">Nome do Projeto *</label>
+                {{ form.PROJETO }}
+                {% if form.PROJETO.errors %}<div class="field-error">{{ form.PROJETO.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.TIPO_PROJETO.id_for_label }}">Tipo *</label>
+                {{ form.TIPO_PROJETO }}
+                {% if form.TIPO_PROJETO.errors %}<div class="field-error">{{ form.TIPO_PROJETO.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.CODIGO_CONSULTORIA.id_for_label }}">Código Consultoria</label>
+                {{ form.CODIGO_CONSULTORIA }}
+            </div>
+        </div>
+        <div class="form-row" style="margin-top:16px;">
+            <div class="form-group">
+                <label for="{{ form.TOTAL_ENDERECOS.id_for_label }}">Total de Endereços/Circuitos</label>
+                {{ form.TOTAL_ENDERECOS }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.DATA_SOLICITACAO.id_for_label }}">Data da Solicitação</label>
+                {{ form.DATA_SOLICITACAO }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.TEMPO_CONTRATO_MESES.id_for_label }}">Tempo Contrato (meses)</label>
+                {{ form.TEMPO_CONTRATO_MESES }}
+            </div>
+        </div>
+    </div>
+
+    <!-- CARDÁPIO -->
+    <div class="form-section">
+        <h3><span class="stage-icon">📒</span> Etapa: Cardápio</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Data Início</label>
+                {{ form.CARDAPIO_DATA_INICIO }}
+            </div>
+            <div class="form-group">
+                <label>Data Entrega</label>
+                {{ form.CARDAPIO_DATA_ENTREGA }}
+                {% if form.CARDAPIO_DATA_ENTREGA.errors %}<div class="field-error">{{ form.CARDAPIO_DATA_ENTREGA.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label>Responsável</label>
+                {{ form.CARDAPIO_RESPONSAVEL }}
+            </div>
+        </div>
+    </div>
+
+    <!-- PRECIFICAÇÃO -->
+    <div class="form-section">
+        <h3><span class="stage-icon">💰</span> Etapa: Precificação</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Data Início</label>
+                {{ form.PRECIFICACAO_DATA_INICIO }}
+            </div>
+            <div class="form-group">
+                <label>Data Entrega</label>
+                {{ form.PRECIFICACAO_DATA_ENTREGA }}
+                {% if form.PRECIFICACAO_DATA_ENTREGA.errors %}<div class="field-error">{{ form.PRECIFICACAO_DATA_ENTREGA.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label>Responsável</label>
+                {{ form.PRECIFICACAO_RESPONSAVEL }}
+            </div>
+        </div>
+    </div>
+
+    <!-- OTIMIZAÇÃO 1 -->
+    <div class="form-section">
+        <h3><span class="stage-icon">⚡</span> Otimização 1: Cotar Terceiros</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Data Início</label>
+                {{ form.OTIMIZACAO_1_COTAR_TERCEIROS_DATA_INICIO }}
+            </div>
+            <div class="form-group">
+                <label>Data Entrega</label>
+                {{ form.OTIMIZACAO_1_COTAR_TERCEIROS_DATA_ENTREGA }}
+                {% if form.OTIMIZACAO_1_COTAR_TERCEIROS_DATA_ENTREGA.errors %}<div class="field-error">{{ form.OTIMIZACAO_1_COTAR_TERCEIROS_DATA_ENTREGA.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label>Responsável</label>
+                {{ form.OTIMIZACAO_1_COTAR_TERCEIROS_RESPONSAVEL }}
+            </div>
+        </div>
+    </div>
+
+    <!-- OTIMIZAÇÃO 1.1 -->
+    <div class="form-section">
+        <h3><span class="stage-icon">⚡</span> Otimização 1.1: Projeto Solução 2Km</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Data Início</label>
+                {{ form.OTIMIZACAO_1_1_PROJETO_SOLUCAO_2KM_DATA_INICIO }}
+            </div>
+            <div class="form-group">
+                <label>Data Entrega</label>
+                {{ form.OTIMIZACAO_1_1_PROJETO_SOLUCAO_2KM_DATA_ENTREGA }}
+                {% if form.OTIMIZACAO_1_1_PROJETO_SOLUCAO_2KM_DATA_ENTREGA.errors %}<div class="field-error">{{ form.OTIMIZACAO_1_1_PROJETO_SOLUCAO_2KM_DATA_ENTREGA.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label>Responsável</label>
+                {{ form.OTIMIZACAO_1_1_PROJETO_SOLUCAO_2KM_RESPONSAVEL }}
+            </div>
+        </div>
+    </div>
+
+    <!-- OTIMIZAÇÃO 2 -->
+    <div class="form-section">
+        <h3><span class="stage-icon">⚡</span> Otimização 2: Consulta Regional</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Data Início</label>
+                {{ form.OTIMIZACAO_2_CONSULTA_REGIONAL_DATA_INICIO }}
+            </div>
+            <div class="form-group">
+                <label>Data Entrega</label>
+                {{ form.OTIMIZACAO_2_CONSULTA_REGIONAL_DATA_ENTREGA }}
+                {% if form.OTIMIZACAO_2_CONSULTA_REGIONAL_DATA_ENTREGA.errors %}<div class="field-error">{{ form.OTIMIZACAO_2_CONSULTA_REGIONAL_DATA_ENTREGA.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label>Responsável</label>
+                {{ form.OTIMIZACAO_2_CONSULTA_REGIONAL_RESPONSAVEL }}
+            </div>
+        </div>
+    </div>
+
+    <!-- OTIMIZAÇÃO 2.1 -->
+    <div class="form-section">
+        <h3><span class="stage-icon">⚡</span> Otimização 2.1: Consulta Capacity</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Data Início</label>
+                {{ form.OTIMIZACAO_2_1_CONSULTA_CAPACITY_DATA_INICIO }}
+            </div>
+            <div class="form-group">
+                <label>Data Entrega</label>
+                {{ form.OTIMIZACAO_2_1_CONSULTA_CAPACITY_DATA_ENTREGA }}
+                {% if form.OTIMIZACAO_2_1_CONSULTA_CAPACITY_DATA_ENTREGA.errors %}<div class="field-error">{{ form.OTIMIZACAO_2_1_CONSULTA_CAPACITY_DATA_ENTREGA.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label>Responsável</label>
+                {{ form.OTIMIZACAO_2_1_CONSULTA_CAPACITY_RESPONSAVEL }}
+            </div>
+        </div>
+    </div>
+
+    <!-- FECHAR SEV -->
+    <div class="form-section">
+        <h3><span class="stage-icon">🏁</span> Etapa Final: Fechar SEV</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Data Início</label>
+                {{ form.FECHAR_SEV_DATA_INICIO }}
+            </div>
+            <div class="form-group">
+                <label>Data Entrega</label>
+                {{ form.FECHAR_SEV_DATA_ENTREGA }}
+                {% if form.FECHAR_SEV_DATA_ENTREGA.errors %}<div class="field-error">{{ form.FECHAR_SEV_DATA_ENTREGA.errors.0 }}</div>{% endif %}
+                <div class="hint">⚠️ Preenchendo a data de entrega aqui, o projeto será marcado como <strong>Finalizado</strong>.</div>
+            </div>
+            <div class="form-group">
+                <label>Responsável</label>
+                {{ form.FECHAR_SEV_RESPONSAVEL }}
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ acao }}</button>
+        <a href="{% url 'projetos_estrategicos' %}" class="btn">Voltar</a>
+        {% if is_edit %}
+        <a href="{% url 'projeto_delete' projeto.ID %}" class="btn btn-danger" onclick="return confirm('Tem certeza que deseja excluir?');">
+            🗑️ Excluir Projeto
+        </a> 
+        {% endif %}
+    </div>
+</form>
+{% endblock %}
