@@ -92,3 +92,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/accounts/login/"
+
+# Painel CORTEX - horário do snapshot diário (fuso vem de TIME_ZONE)
+CORTEX_SNAPSHOT_HORA = 5      # 0-23
+CORTEX_SNAPSHOT_MINUTO = 30   # 0-59

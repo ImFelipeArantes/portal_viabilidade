@@ -1,0 +1,17 @@
+{
+  "dedicada": {
+    "generated_at": "2026-07-21T11:25:10-03:00",
+    "total_registros": 885943,
+    "size_bytes": 5984750
+  },
+  "internet": {
+    "generated_at": "2026-07-21T11:25:36-03:00",
+    "total_registros": 932523,
+    "size_bytes": 5178400
+  },
+  "last_mile": {
+    "generated_at": "2026-07-21T11:26:38-03:00",
+    "total_registros": 2481558,
+    "size_bytes": 25006944
+  }
+}

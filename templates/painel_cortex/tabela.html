@@ -1,7 +1,4 @@
 {% extends "base.html" %}
-{% load permission_tags %}
-{% load format_tags %}
-{% load cortex_extras %}
 {% block title %}{{ cfg.titulo_curto }} - Painel CORTEX{% endblock %}
 {% block nav_painel_cortex %}active{% endblock %}
 
@@ -14,6 +11,17 @@
 }
 .cortex-header h2 { font-size: 18px; font-weight: 700; margin: 0; letter-spacing: 0.5px; color: #fff; }
 .cortex-header .cortex-total { font-size: 13px; color: rgba(255,255,255,0.8); }
+.cortex-header .snapshot-info { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+.cortex-header .snapshot-info .snap-age { padding: 1px 6px; border-radius: 8px; margin-left: 4px; font-weight: 600; }
+.cortex-header .snapshot-info .snap-age.fresh { background: rgba(76, 175, 80, 0.3); color: #a5d6a7; }
+.cortex-header .snapshot-info .snap-age.stale { background: rgba(255, 152, 0, 0.3); color: #ffe0b2; }
+.cortex-header .btn-refresh {
+    background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 12px; border-radius: 6px; font-size: 11px; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;
+}
+.cortex-header .btn-refresh:hover { background: rgba(255,255,255,0.25); }
+.cortex-header .btn-refresh:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .cortex-kpi-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 16px; background: #FAF7F7; border-left: 1px solid #E0D5D5; border-right: 1px solid #E0D5D5; }
 .cortex-kpi { background: #fff; padding: 12px 16px; border-radius: 8px; border: 1px solid #E0D5D5; text-align: center; }
@@ -33,7 +41,7 @@
     font-size: 13px; background: #fff; min-height: 90px; max-height: 130px; font-family: inherit;
 }
 .cortex-filter-group select[multiple] option { padding: 4px 6px; }
-.cortex-filter-group select[multiple] option:checked { background: #4C0000 linear-gradient(0deg, #4C0000 0%, #4C0000 100%); color: #fff; }
+.cortex-filter-group select[multiple] option:checked { background: #4C0000; color: #fff; }
 .cortex-filter-hint { font-size: 10px; color: #888; margin-top: 2px; }
 
 .cortex-actions {
@@ -48,10 +56,9 @@ table.cortex-table { width: 100%; border-collapse: collapse; background: #fff; }
 table.cortex-table thead th {
     background: #4C0000; color: #fff; padding: 10px 12px; text-align: left;
     font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
-    white-space: nowrap; border-right: 1px solid rgba(255,255,255,0.1);
+    white-space: nowrap; border-right: 1px solid rgba(255,255,255,0.1); cursor: pointer; user-select: none;
 }
-table.cortex-table thead th a { color: #fff; text-decoration: none; display: block; }
-table.cortex-table thead th a:hover { color: #FFD700; }
+table.cortex-table thead th:hover { color: #FFD700; }
 table.cortex-table thead th .sort-ind { font-size: 10px; margin-left: 4px; opacity: 0.8; }
 table.cortex-table tbody td {
     padding: 8px 12px; font-size: 13px; color: #333;
@@ -63,8 +70,35 @@ table.cortex-table .money { text-align: right; font-variant-numeric: tabular-num
 .empty-cortex { text-align: center; padding: 40px; color: #888; font-style: italic; }
 
 .pagination { display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 20px; }
-.pagination a { padding: 6px 12px; border: 1px solid #4C0000; color: #4C0000; text-decoration: none; border-radius: 4px; }
-.pagination a:hover { background: #4C0000; color: #fff; }
+.pagination button { padding: 6px 12px; border: 1px solid #4C0000; color: #4C0000; background: #fff; border-radius: 4px; cursor: pointer; font-family: inherit; }
+.pagination button:hover:not(:disabled) { background: #4C0000; color: #fff; }
+.pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+.pagination .page-info { font-size: 13px; color: #555; }
+
+.cortex-loading {
+    text-align: center; padding: 60px 20px; color: #4C0000; font-size: 15px; font-weight: 600;
+    background: #FAF7F7; border: 1px dashed #E0D5D5; border-radius: 8px; margin: 20px 0;
+}
+.cortex-loading .spinner {
+    display: inline-block; width: 20px; height: 20px; border: 3px solid #E0D5D5;
+    border-top-color: #4C0000; border-radius: 50%; animation: spin 0.8s linear infinite;
+    vertical-align: middle; margin-right: 10px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.cortex-error {
+    text-align: center; padding: 40px 20px; color: #a00; background: #fff5f5;
+    border: 1px solid #f5c2c2; border-radius: 8px; margin: 20px 0;
+}
+.cortex-toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+    background: #333; color: #fff; padding: 12px 20px; border-radius: 6px;
+    font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s ease-out;
+}
+.cortex-toast.success { background: #2e7d32; }
+.cortex-toast.error { background: #c62828; }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
 @media (max-width: 768px) {
     .cortex-kpi-bar { grid-template-columns: repeat(2, 1fr); }
@@ -83,155 +117,459 @@ table.cortex-table .money { text-align: right; font-variant-numeric: tabular-num
 </div>
 
 <div class="cortex-header">
-    <h2>{{ cfg.titulo|upper }}</h2>
-    <div class="cortex-total">Registros exibidos: <strong>{{ total_registros }}</strong></div>
+    <div>
+        <h2>{{ cfg.titulo|upper }}</h2>
+        <div class="snapshot-info">
+            📸 Dados de: <span id="snapshot-generated-at">carregando...</span>
+            <span id="snapshot-age-badge" class="snap-age"></span>
+            &nbsp;|&nbsp; ⚙️ Processamento local
+        </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:12px;">
+        <div class="cortex-total">Registros: <strong id="registros-count">0</strong></div>
+        {% if can_edit_cortex %}
+        <button type="button" class="btn-refresh" id="btn-forcar-atualizar" title="Regenera o snapshot em segundo plano">
+            🔄 Atualizar agora
+        </button>
+        {% endif %}
+    </div>
 </div>
 
 <div class="cortex-kpi-bar">
-    <div class="cortex-kpi">
-        <div class="label">Total de Registros</div>
-        <div class="value">{{ kpis.total }}</div>
-    </div>
-    <div class="cortex-kpi">
-        <div class="label">Provedores Unicos</div>
-        <div class="value">{{ kpis.provedores }}</div>
-    </div>
-    <div class="cortex-kpi money">
-        <div class="label">Menor Custo Mens.</div>
-        <div class="value">{{ kpis.menor_custo|brl }}</div>
-    </div>
-    <div class="cortex-kpi money">
-        <div class="label">Maior Custo Mens.</div>
-        <div class="value">{{ kpis.maior_custo|brl }}</div>
-    </div>
-    <div class="cortex-kpi money">
-        <div class="label">Custo Mensal Medio</div>
-        <div class="value">{{ kpis.custo_medio|brl }}</div>
-    </div>
+    <div class="cortex-kpi"><div class="label">Total de Registros</div><div class="value" id="kpi-total">-</div></div>
+    <div class="cortex-kpi"><div class="label">Provedores Unicos</div><div class="value" id="kpi-provedores">-</div></div>
+    <div class="cortex-kpi money"><div class="label">Menor Custo Mens.</div><div class="value" id="kpi-menor">-</div></div>
+    <div class="cortex-kpi money"><div class="label">Maior Custo Mens.</div><div class="value" id="kpi-maior">-</div></div>
+    <div class="cortex-kpi money"><div class="label">Custo Mensal Medio</div><div class="value" id="kpi-medio">-</div></div>
 </div>
 
-<form method="get" id="cortex-filter-form">
-    <input type="hidden" name="sort" value="{{ sort }}">
-    <input type="hidden" name="dir" value="{{ direcao }}">
-    <div class="cortex-filters">
-        {% for campo in filtros_campos %}
-        <div class="cortex-filter-group">
-            <label for="f_{{ campo }}">{{ labels|get_item:campo }}</label>
-            <select multiple name="{{ campo }}" id="f_{{ campo }}" data-campo="{{ campo }}" class="cortex-multi-select">
-                {% for val in filtros_disponiveis|get_item:campo %}
-                <option value="{{ val }}" {% if val in filtros_sel|get_item:campo %}selected{% endif %}>{{ val|default:"---" }}</option>
-                {% endfor %}
-            </select>
-            <span class="cortex-filter-hint">Ctrl+clique para varios</span>
-        </div>
-        {% endfor %}
-    </div>
+<div id="cortex-app-body" style="display:none;">
+    <div class="cortex-filters" id="cortex-filters-container"></div>
 
     <div class="cortex-actions">
         <div class="actions-left">
-            <button type="submit" class="btn btn-primary">🔍 Aplicar Filtros</button>
-            <a href="{% url 'painel_cortex_tabela' tipo %}" class="btn btn-outline">✕ Limpar Filtros</a>
+            <button type="button" class="btn btn-outline" id="btn-limpar">✕ Limpar Filtros</button>
         </div>
         <div class="actions-right">
-            <a href="{% url 'painel_cortex_exportar' tipo %}?{{ querystring }}">📥 Exportar CSV (filtrado)</a>
-            <a href="{% url 'painel_cortex_exportar' tipo %}?full=1">📦 Exportar Base Completa</a>
+            <button type="button" class="btn" id="btn-export-filtrado">📥 Exportar CSV (filtrado)</button>
+            <a class="btn btn-outline" href="{% url 'painel_cortex_exportar' tipo %}">📦 Exportar Base Completa</a>
         </div>
     </div>
-</form>
 
-<div class="cortex-table-wrap">
-    <table class="cortex-table">
-        <thead>
-            <tr>
-                {% for c in colunas %}
-                <th>
-                    <a href="?{{ querystring }}&sort={{ c }}&dir={% if sort == c and direcao == 'asc' %}desc{% else %}asc{% endif %}">
-                        {{ labels|get_item:c }}
-                        {% if sort == c %}
-                            <span class="sort-ind">{% if direcao == 'asc' %}▲{% else %}▼{% endif %}</span>
-                        {% endif %}
-                    </a>
-                </th>
-                {% endfor %}
-            </tr>
-        </thead>
-        <tbody>
-            {% for r in registros %}
-            <tr>
-                {% for c in colunas %}
-                    {% if c in colunas_money %}
-                        <td class="money">{{ r|get_item:c|brl }}</td>
-                    {% else %}
-                        <td>{{ r|get_item:c|default:"-" }}</td>
-                    {% endif %}
-                {% endfor %}
-            </tr>
-            {% empty %}
-            <tr><td colspan="{{ colunas|length }}" class="empty-cortex">Nenhum registro encontrado com os filtros selecionados.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="cortex-table-wrap">
+        <table class="cortex-table">
+            <thead><tr id="cortex-thead-row"></tr></thead>
+            <tbody id="cortex-tbody"></tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        <button type="button" id="btn-prev">◀ Anterior</button>
+        <span class="page-info">Pagina <span id="page-num">1</span> de <span id="page-total">1</span></span>
+        <button type="button" id="btn-next">Proxima ▶</button>
+    </div>
 </div>
 
-{% if registros.has_other_pages %}
-<div class="pagination">
-    {% if registros.has_previous %}
-        <a href="?{{ querystring }}&page={{ registros.previous_page_number }}">Anterior</a>
-    {% endif %}
-    <span class="page-info">Pagina {{ registros.number }} de {{ registros.paginator.num_pages }}</span>
-    {% if registros.has_next %}
-        <a href="?{{ querystring }}&page={{ registros.next_page_number }}">Proxima</a>
-    {% endif %}
+<div id="cortex-loading" class="cortex-loading">
+    <span class="spinner"></span>Carregando snapshot dos dados... aguarde
 </div>
-{% endif %}
+
+<div id="cortex-error" class="cortex-error" style="display:none;"></div>
 
 <script>
 (function() {
-    var form = document.getElementById('cortex-filter-form');
-    if (!form) return;
-    var selects = form.querySelectorAll('select.cortex-multi-select');
-    var apiUrl = "{% url 'painel_cortex_filtros' tipo %}";
+    var TIPO = "{{ tipo|escapejs }}";
+    var SNAPSHOT_URL = "{% url 'painel_cortex_snapshot' tipo %}";
+    var REGENERAR_URL = "{% url 'painel_cortex_regenerar' tipo %}";
+    var CSRF_TOKEN = "{{ csrf_token }}";
+    var PAGE_SIZE = 50;
 
-    function coletarSelecionados() {
-        var params = new URLSearchParams();
-        selects.forEach(function(sel) {
-            Array.from(sel.selectedOptions).forEach(function(opt) {
-                if (opt.value !== undefined) params.append(sel.name, opt.value);
-            });
+    var STATE = {
+    filters: {},   // {campo: [valores]}
+    sort: "CUSTO_MENSALIZADO",
+    dir: "asc",
+    page: 1,
+};
+
+
+    function brl(v) {
+        var n = Number(v);
+        if (!isFinite(n)) n = 0;
+        return "R$ " + n.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    function fmtDate(iso) {
+        if (!iso) return "-";
+        try { return new Date(iso).toLocaleString("pt-BR"); } catch (e) { return iso; }
+    }
+    function el(id) { return document.getElementById(id); }
+    function showError(msg) {
+        el("cortex-loading").style.display = "none";
+        var box = el("cortex-error");
+        box.textContent = "❌ " + msg;
+        box.style.display = "block";
+    }
+    function toast(msg, tipo) {
+        var t = document.createElement("div");
+        t.className = "cortex-toast " + (tipo || "");
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(function() { t.remove(); }, 4000);
+    }
+    function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, function(c) {
+            return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
         });
-        return params;
     }
 
-    function atualizarOpcoes(campoAlterado) {
-        var params = coletasSelecionados();
-        fetch(apiUrl + "?" + params.toString())
+    function carregarSnapshot() {
+        var t0 = performance.now();
+        fetch(SNAPSHOT_URL, { credentials: "same-origin" })
+            .then(function(r) {
+                if (!r.ok) throw new Error("HTTP " + r.status);
+                var ageSec = parseInt(r.headers.get("X-Snapshot-Age-Seconds") || "0", 10);
+                return r.json().then(function(data) { data._age_seconds = ageSec; return data; });
+            })
+            .then(function(data) {
+                var dur = (performance.now() - t0).toFixed(0);
+                console.log("[CORTEX] Snapshot carregado em " + dur + "ms — " + data.rows.length + " linhas");
+                STATE.columns = data.columns;
+                STATE.colIdx = {};
+                data.columns.forEach(function(c, i) { STATE.colIdx[c] = i; });
+                STATE.rows = data.rows;
+                STATE.cfg = data.config;
+                el("snapshot-generated-at").textContent = fmtDate(data.generated_at);
+                atualizarBadgeIdade(data._age_seconds);
+                inicializarUI();
+                aplicarFiltros();
+                el("cortex-loading").style.display = "none";
+                el("cortex-app-body").style.display = "block";
+            })
+            .catch(function(err) {
+                console.error("[CORTEX] Erro:", err);
+                showError("Falha ao carregar dados do painel: " + err.message);
+            });
+    }
+
+    function atualizarBadgeIdade(ageSec) {
+        var badge = el("snapshot-age-badge");
+        if (!badge) return;
+        var horas = Math.floor(ageSec / 3600);
+        if (horas < 1) {
+            badge.className = "snap-age fresh";
+            badge.textContent = "atualizado ha menos de 1h";
+        } else if (horas < 24) {
+            badge.className = "snap-age fresh";
+            badge.textContent = "atualizado ha " + horas + "h";
+        } else {
+            var dias = Math.floor(horas / 24);
+            badge.className = "snap-age stale";
+            badge.textContent = "atualizado ha " + dias + "d (regenerando...)";
+        }
+    }
+
+    function inicializarUI() {
+        var container = el("cortex-filters-container");
+        container.innerHTML = "";
+        STATE.cfg.filtros.forEach(function(campo) {
+            var group = document.createElement("div");
+            group.className = "cortex-filter-group";
+            var lbl = document.createElement("label");
+            lbl.setAttribute("for", "f_" + campo);
+            lbl.textContent = STATE.cfg.labels[campo] || campo;
+            var sel = document.createElement("select");
+            sel.multiple = true;
+            sel.id = "f_" + campo;
+            sel.name = campo;
+            sel.dataset.campo = campo;
+            sel.className = "cortex-multi-select";
+            sel.addEventListener("change", onFiltroChange);
+            var hint = document.createElement("span");
+            hint.className = "cortex-filter-hint";
+            hint.textContent = "Ctrl+clique para varios";
+            group.appendChild(lbl); group.appendChild(sel); group.appendChild(hint);
+            container.appendChild(group);
+            STATE.filters[campo] = new Set();
+        });
+
+        var thead = el("cortex-thead-row");
+        thead.innerHTML = "";
+        STATE.cfg.colunas.forEach(function(c) {
+            var th = document.createElement("th");
+            th.textContent = STATE.cfg.labels[c] || c;
+            th.dataset.col = c;
+            th.addEventListener("click", function() { toggleSort(c); });
+            var ind = document.createElement("span");
+            ind.className = "sort-ind";
+            ind.id = "sort-ind-" + c;
+            th.appendChild(ind);
+            thead.appendChild(th);
+        });
+
+        el("btn-limpar").addEventListener("click", limparFiltros);
+        el("btn-prev").addEventListener("click", function() { if (STATE.page > 1) { STATE.page--; renderTabela(); } });
+        el("btn-next").addEventListener("click", function() {
+            var maxPage = Math.max(1, Math.ceil(STATE.filtered.length / PAGE_SIZE));
+            if (STATE.page < maxPage) { STATE.page++; renderTabela(); }
+        });
+        el("btn-export-filtrado").addEventListener("click", exportarCSVFiltrado);
+
+        var btnForcar = el("btn-forcar-atualizar");
+        if (btnForcar) btnForcar.addEventListener("click", forcarAtualizacao);
+    }
+
+    function forcarAtualizacao() {
+        var btn = el("btn-forcar-atualizar");
+        btn.disabled = true;
+        btn.textContent = "⏳ Aguardando...";
+        fetch(REGENERAR_URL, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "X-CSRFToken": CSRF_TOKEN, "Content-Type": "application/json" },
+        })
             .then(function(r) { return r.json(); })
             .then(function(data) {
-                if (!data.filtros) return;
-                selects.forEach(function(sel) {
-                    if (sel.name === campoAlterado) return;
-                    var selecionados = Array.from(sel.selectedOptions).map(function(o) { return o.value; });
-                    var novos = data.filtros[sel.name] || [];
-                    sel.innerHTML = '';
-                    novos.forEach(function(v) {
-                        var opt = document.createElement('option');
-                        opt.value = v;
-                        opt.textContent = v === '' ? '---' : v;
-                                                if (selecionados.indexOf(v) >= 0) opt.selected = true;
-                        sel.appendChild(opt);
+                toast(data.mensagem || "Regeneracao iniciada", "success");
+                setTimeout(function() {
+                    fetch(SNAPSHOT_URL + "?_=" + Date.now(), {
+                        credentials: "same-origin",
+                        cache: "no-cache",
+                    })
+                    .then(function(r) { return r.json().then(function(d){ d._age_seconds = 0; return d; }); })
+                    .then(function(data) {
+                        STATE.rows = data.rows;
+                        STATE.columns = data.columns;
+                        STATE.colIdx = {};
+                        data.columns.forEach(function(c, i) { STATE.colIdx[c] = i; });
+                        el("snapshot-generated-at").textContent = fmtDate(data.generated_at);
+                        atualizarBadgeIdade(0);
+                        aplicarFiltros();
+                        toast("✅ Dados atualizados", "success");
+                        btn.disabled = false;
+                        btn.textContent = "🔄 Atualizar agora";
+                    })
+                    .catch(function() {
+                        btn.disabled = false;
+                        btn.textContent = "🔄 Atualizar agora";
                     });
-                });
+                }, 8000);
             })
-            .catch(function(e) { 
-                console.error("Erro ao atualizar filtros:", e); 
+            .catch(function(err) {
+                toast("Falha: " + err.message, "error");
+                btn.disabled = false;
+                btn.textContent = "🔄 Atualizar agora";
             });
     }
 
-    selects.forEach(function(sel) {
-        sel.addEventListener('change', function() {
-            atualizarOpcoes(sel.name);
+    function aplicarFiltros() {
+        var filtros = STATE.filters;
+        var colIdx = STATE.colIdx;
+        var rows = STATE.rows;
+        var camposAtivos = [];
+        STATE.cfg.filtros.forEach(function(c) {
+            if (filtros[c] && filtros[c].size > 0) camposAtivos.push(c);
         });
-    });
+        var filtered = [];
+        for (var i = 0; i < rows.length; i++) {
+            var row = rows[i];
+            var ok = true;
+            for (var j = 0; j < camposAtivos.length; j++) {
+                var c = camposAtivos[j];
+                if (!filtros[c].has(String(row[colIdx[c]]))) { ok = false; break; }
+            }
+            if (ok) filtered.push(i);
+        }
+        STATE.filtered = filtered;
+        aplicarSort();
+        atualizarOpcoesFiltros();
+        atualizarKPIs();
+        STATE.page = 1;
+        renderTabela();
+    }
+
+    function atualizarOpcoesFiltros() {
+        var rows = STATE.rows;
+        var colIdx = STATE.colIdx;
+        STATE.cfg.filtros.forEach(function(campo) {
+            var camposAtivos = [];
+            STATE.cfg.filtros.forEach(function(c) {
+                if (c !== campo && STATE.filters[c] && STATE.filters[c].size > 0) camposAtivos.push(c);
+            });
+            var valores = new Set();
+            for (var i = 0; i < rows.length; i++) {
+                var row = rows[i];
+                var ok = true;
+                for (var j = 0; j < camposAtivos.length; j++) {
+                    var c = camposAtivos[j];
+                    if (!STATE.filters[c].has(String(row[colIdx[c]]))) { ok = false; break; }
+                }
+                if (ok) {
+                    var v = row[colIdx[campo]];
+                    if (v !== null && v !== "" && v !== undefined) valores.add(String(v));
+                }
+            }
+            var sel = el("f_" + campo);
+            var selecionados = new Set(STATE.filters[campo]);
+            var arr = Array.from(valores).sort(function(a, b) {
+                return a.toLowerCase().localeCompare(b.toLowerCase(), "pt-BR", { numeric: true });
+            });
+            sel.innerHTML = "";
+            arr.forEach(function(v) {
+                var opt = document.createElement("option");
+                opt.value = v; opt.textContent = v;
+                if (selecionados.has(v)) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        });
+    }
+
+    function onFiltroChange(ev) {
+        var sel = ev.currentTarget;
+        var set = new Set();
+        Array.from(sel.selectedOptions).forEach(function(o) { set.add(o.value); });
+        STATE.filters[sel.dataset.campo] = set;
+        aplicarFiltros();
+    }
+
+    function limparFiltros() {
+        STATE.cfg.filtros.forEach(function(c) { STATE.filters[c] = new Set(); });
+        aplicarFiltros();
+    }
+
+    function atualizarKPIs() {
+        var idxProv = STATE.colIdx["PROVEDOR"];
+        var idxMens = STATE.colIdx["CUSTO_MENSALIZADO"];
+        var idxCusto = STATE.colIdx["CUSTO_MENSAL"];
+        var rows = STATE.rows;
+        var total = STATE.filtered.length;
+        var provs = new Set();
+        var menor = Infinity, maior = -Infinity, somaMensal = 0, qtd = 0;
+        for (var i = 0; i < total; i++) {
+            var r = rows[STATE.filtered[i]];
+            if (r[idxProv]) provs.add(r[idxProv]);
+            var cm = Number(r[idxMens]);
+            if (isFinite(cm)) {
+                if (cm < menor) menor = cm;
+                if (cm > maior) maior = cm;
+            }
+            var cust = Number(r[idxCusto]);
+            if (isFinite(cust)) { somaMensal += cust; qtd++; }
+        }
+        el("kpi-total").textContent = total.toLocaleString("pt-BR");
+        el("kpi-provedores").textContent = provs.size.toLocaleString("pt-BR");
+        el("kpi-menor").textContent = brl(menor === Infinity ? 0 : menor);
+        el("kpi-maior").textContent = brl(maior === -Infinity ? 0 : maior);
+        el("kpi-medio").textContent = brl(qtd > 0 ? somaMensal / qtd : 0);
+        el("registros-count").textContent = total.toLocaleString("pt-BR");
+    }
+
+    function toggleSort(col) {
+        if (STATE.sort === col) STATE.dir = (STATE.dir === "asc" ? "desc" : "asc");
+        else { STATE.sort = col; STATE.dir = "asc"; }
+        aplicarSort();
+        STATE.page = 1;
+        renderTabela();
+    }
+
+    function aplicarSort() {
+        var col = STATE.sort;
+        var idx = STATE.colIdx[col];
+        if (idx === undefined) return;
+        var rows = STATE.rows;
+        var reverse = (STATE.dir === "desc");
+        STATE.filtered.sort(function(a, b) {
+            var va = rows[a][idx], vb = rows[b][idx];
+            var na = Number(va), nb = Number(vb);
+            var cmp;
+            if (isFinite(na) && isFinite(nb) && va !== "" && vb !== "") cmp = na - nb;
+            else cmp = String(va || "").toLowerCase().localeCompare(String(vb || "").toLowerCase(), "pt-BR", { numeric: true });
+            return reverse ? -cmp : cmp;
+        });
+        STATE.cfg.colunas.forEach(function(c) {
+            var ind = el("sort-ind-" + c);
+            if (ind) ind.textContent = (c === STATE.sort) ? (STATE.dir === "asc" ? " ▲" : " ▼") : "";
+        });
+    }
+
+    function renderTabela() {
+        var tbody = el("cortex-tbody");
+        var total = STATE.filtered.length;
+        var maxPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (STATE.page > maxPage) STATE.page = maxPage;
+        var start = (STATE.page - 1) * PAGE_SIZE;
+        var end = Math.min(start + PAGE_SIZE, total);
+        var colsVisiveis = STATE.cfg.colunas;
+        var moneySet = new Set(STATE.cfg.colunas_money);
+        var colIdx = STATE.colIdx;
+        var rows = STATE.rows;
+
+        if (total === 0) {
+            tbody.innerHTML = '<tr><td colspan="' + colsVisiveis.length + '" class="empty-cortex">Nenhum registro encontrado com os filtros selecionados.</td></tr>';
+        } else {
+            var html = [];
+            for (var i = start; i < end; i++) {
+                var r = rows[STATE.filtered[i]];
+                html.push("<tr>");
+                for (var j = 0; j < colsVisiveis.length; j++) {
+                    var c = colsVisiveis[j];
+                    var v = r[colIdx[c]];
+                    if (moneySet.has(c)) html.push('<td class="money">' + brl(v) + "</td>");
+                    else {
+                        var txt = (v === null || v === "" || v === undefined) ? "-" : String(v);
+                        html.push("<td>" + escapeHtml(txt) + "</td>");
+                    }
+                }
+                html.push("</tr>");
+            }
+            tbody.innerHTML = html.join("");
+        }
+        el("page-num").textContent = STATE.page;
+        el("page-total").textContent = maxPage;
+        el("btn-prev").disabled = (STATE.page <= 1);
+        el("btn-next").disabled = (STATE.page >= maxPage);
+    }
+
+    function exportarCSVFiltrado() {
+        var cfg = STATE.cfg;
+        var todas = [];
+        var visto = {};
+        cfg.filtros.concat(cfg.colunas).forEach(function(c) {
+            if (!visto[c]) { visto[c] = true; todas.push(c); }
+        });
+        var colIdx = STATE.colIdx;
+        var moneySet = new Set(cfg.colunas_money);
+        var linhas = [];
+        linhas.push(todas.map(function(c) { return csvEscape(cfg.labels[c] || c); }).join(";"));
+        for (var i = 0; i < STATE.filtered.length; i++) {
+            var r = STATE.rows[STATE.filtered[i]];
+            var linha = todas.map(function(c) {
+                var v = r[colIdx[c]];
+                if (v === null || v === undefined) return "";
+                if (moneySet.has(c)) {
+                    var n = Number(v);
+                    return isFinite(n) ? n.toFixed(2).replace(".", ",") : "";
+                }
+                return csvEscape(String(v));
+            });
+            linhas.push(linha.join(";"));
+        }
+        var csv = "\uFEFF" + linhas.join("\r\n");
+        var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "painel_cortex_" + TIPO + "_filtrado.csv";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function csvEscape(s) {
+        if (s.indexOf(";") >= 0 || s.indexOf('"') >= 0 || s.indexOf("\n") >= 0) {
+            return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+    }
+
+    carregarSnapshot();
 })();
 </script>
 {% endblock %}
