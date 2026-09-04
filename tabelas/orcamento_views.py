@@ -8,7 +8,7 @@ from .models import CustoNfv, CustoDwdm
 # ============================================================
 
 # Custo por metro — lançamento de cabo (abaixo de 1000m)
-CUSTO_POR_METRO = 38.53903666666667
+CUSTO_POR_METRO = 20
 
 # Custo adicional de travessia subterrânea
 CUSTO_TRAVESSIA = {
@@ -28,10 +28,10 @@ LABEL_TRAVESSIA = {
 }
 
 # Custo fixo base — Altas Velocidades (até 10 Gbps)
-CUSTO_ALTAS = 12115.00
+CUSTO_ALTAS = 15904.00
 
 # Custo fixo base — Altíssimas Velocidades (10 Gbps ~ 100 Gbps)
-CUSTO_ALTISSIMAS = 53170.00
+CUSTO_ALTISSIMAS = 30975.00
 
 # Custo por metro dos trechos (Altas / Altíssimas / DWDM)
 CUSTO_METRO_TRECHO = 18.00
